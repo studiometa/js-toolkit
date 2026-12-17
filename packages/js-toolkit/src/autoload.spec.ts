@@ -518,7 +518,8 @@ describe('an eager lazy component once its module resolves', () => {
     expect(getInstance(el, name)).toBeUndefined();
   });
 
-  // A one-shot condition is proved by the import, so it still mounts at once.
+  // A one-shot condition is proved by the import, so it mounts once its class
+  // registers, without waiting for the condition a second time.
   it('still mounts a fired one-shot trigger as soon as its class registers', async () => {
     const phases: string[] = [];
     const { name, Probe } = defineProbe(() => phases.push(defaultScheduler.phase));
@@ -536,9 +537,11 @@ describe('an eager lazy component once its module resolves', () => {
 
     release();
     await drainMicrotasks();
+    await whenDOMSettled();
 
     expect(getInstance(el, name)?.$isMounted).toBe(true);
-    expect(phases).toEqual(['idle']);
+    // In the reconciliation of the element, which the class's scan queued.
+    expect(phases).toEqual(['background']);
   });
 });
 
@@ -546,6 +549,7 @@ describe('an eager lazy component once its module resolves', () => {
  * A registration call reconciles every element that declares one of its
  * names. It finds them with one document query for the whole call, not one
  * per name: a manifest built from a glob holds every component of a site.
+ * The query runs in the background lane, after the call has returned.
  */
 describe('registering several names at once', () => {
   it('queries the document once for a whole manifest', async () => {
@@ -556,12 +560,15 @@ describe('registering several names at once', () => {
     const query = vi.spyOn(document.documentElement, 'querySelectorAll');
 
     registerManifest(Object.fromEntries(lazies.map(({ name, load }) => [name, load])));
+    const queriesOnReturn = query.mock.calls.length;
+    await whenDOMSettled();
     const queries = query.mock.calls.length;
     query.mockRestore();
 
-    expect(queries).toBe(1);
-
-    await whenDOMSettled();
+    expect(queriesOnReturn).toBe(0);
+    // One for the manifest, and one for the six classes whose modules land
+    // together: registrations made before a queued scan runs join it.
+    expect(queries).toBe(2);
 
     for (const [index, { name, importCount }] of lazies.entries()) {
       expect(importCount()).toBe(1);
@@ -595,18 +602,122 @@ describe('registering several names at once', () => {
     const query = vi.spyOn(document.documentElement, 'querySelectorAll');
 
     registerComponents(parent.Parent, Sibling);
+    const queriesOnReturn = query.mock.calls.length;
+    await whenDOMSettled();
     const queries = query.mock.calls.length;
     query.mockRestore();
 
-    expect(queries).toBe(1);
-
-    await whenDOMSettled();
+    expect(queriesOnReturn).toBe(0);
+    // The family's scan, and the lazy child's own once its module lands.
+    expect(queries).toBe(2);
 
     expect(getInstance(parentEl, parent.name)?.$isMounted).toBe(true);
     expect(getInstance(childEl, childName)?.$isMounted).toBe(true);
     expect(getInstance(siblingEl, siblingName)?.$isMounted).toBe(true);
     expect(lazyChild.importCount()).toBe(1);
     expect(getInstance(lazyEl, lazyChild.name)?.$isMounted).toBe(true);
+  });
+});
+
+/**
+ * Registration adds names to the registry and returns. Finding the elements
+ * which declare them and reconciling each runs in the background lane, one
+ * element per task, so a page with many components does not reconcile them
+ * all in the caller's task — often the evaluation of the app module.
+ */
+describe('reconciling after a registration', () => {
+  it('returns from registerManifest() before any element is reconciled', async () => {
+    const lazies = Array.from({ length: 4 }, () => defineLazy());
+    const elements = lazies.flatMap(({ name }) => [
+      render(name),
+      // `media:` decides while the strategy is applied, so a reconciled
+      // element would have started its import already.
+      render(name, { 'data-mount': 'media:all' }),
+      render(name, { 'data-mount': 'interaction' }, OFFSCREEN),
+    ]);
+
+    registerManifest(Object.fromEntries(lazies.map(({ name, load }) => [name, load])));
+    await drainMicrotasks();
+
+    for (const { importCount } of lazies) {
+      expect(importCount()).toBe(0);
+    }
+
+    await whenDOMSettled();
+    await waitFor(() =>
+      lazies.every(({ name }, index) => getInstance(elements[index * 3 + 1], name)),
+    );
+
+    for (const [index, { name, importCount }] of lazies.entries()) {
+      const [eager, media, interaction] = elements.slice(index * 3, index * 3 + 3);
+      expect(importCount()).toBe(1);
+      expect(getInstance(eager, name)?.$isMounted).toBe(true);
+      expect(getInstance(media, name)?.$isMounted).toBe(true);
+      expect(getInstance(interaction, name)).toBeUndefined();
+    }
+  });
+
+  it('returns from registerComponents() before any element is reconciled', async () => {
+    const probes = Array.from({ length: 4 }, () => defineProbe());
+    const elements = probes.map(({ name }) => render(name, { 'data-mount': 'media:all' }));
+
+    registerComponents(...probes.map(({ Probe }) => Probe));
+
+    for (const [index, { name }] of probes.entries()) {
+      expect(getInstance(elements[index], name)).toBeUndefined();
+    }
+
+    await whenDOMSettled();
+
+    for (const [index, { name }] of probes.entries()) {
+      expect(getInstance(elements[index], name)?.$isMounted).toBe(true);
+    }
+  });
+
+  it('does not mount an element removed before its turn', async () => {
+    const mounted = vi.fn();
+    const { name, Probe } = defineProbe(mounted);
+    const lazy = defineLazy();
+    const el = render(name, { 'data-mount': 'media:all' });
+    const lazyEl = render(lazy.name);
+
+    registerComponent(Probe);
+    registerManifest({ [lazy.name]: lazy.load });
+    el.remove();
+    lazyEl.remove();
+    await whenDOMSettled();
+
+    expect(mounted).not.toHaveBeenCalled();
+    expect(getInstance(el, name)).toBeUndefined();
+    expect(lazy.importCount()).toBe(0);
+  });
+
+  it('mounts an element inserted before its turn once', async () => {
+    const mounted = vi.fn();
+    const { name, Probe } = defineProbe(mounted);
+    const before = render(name);
+
+    registerComponent(Probe);
+    // Found by the scan and by the mutation processor alike.
+    const after = render(name);
+    await whenDOMSettled();
+
+    expect(mounted).toHaveBeenCalledTimes(2);
+    expect(getInstance(before, name)?.$isMounted).toBe(true);
+    expect(getInstance(after, name)?.$isMounted).toBe(true);
+  });
+
+  it('reads a declaration changed before its turn', async () => {
+    const first = defineProbe();
+    const second = defineProbe();
+    const el = render(first.name, { 'data-mount': 'media:all' });
+
+    registerComponents(first.Probe, second.Probe);
+    el.setAttribute('data-component', second.name);
+    await whenDOMSettled();
+
+    expect(getInstance(el, first.name)).toBeUndefined();
+    expect(getInstance(el, second.name)?.$isMounted).toBe(true);
   });
 });
 

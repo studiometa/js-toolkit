@@ -4,7 +4,7 @@
 registerComponent(ComponentClass: BaseConstructor): void
 ```
 
-Registers a component and its merged family, then scans the document for matching elements.
+Registers a component and its merged family. The elements that declare it are found and reconciled afterwards, in the background lane: await [`whenDOMSettled()`](/api/dom/whenDOMSettled.html) when code needs them in place.
 
 ## Usage
 
@@ -26,6 +26,23 @@ registerComponent(Slider);
 **Return value**
 
 - `void`. It is a registration, not an instantiation: the elements that match get their instances through the ordinary pipeline, and there is no list of instances to hand back. Use [`getInstances()`](./getInstances.html) if you need them.
+
+## The page is reconciled after the call returns
+
+The name is in the registry when the call returns; the elements that declare it are not reconciled yet. One background task queries the document for them, and each element it finds is reconciled in a background task of its own, inside the scheduler's 5 ms slices. A page with many components therefore does not reconcile all of them in the task that registers them — often the evaluation of the app module.
+
+- An element removed before its turn is skipped.
+- An element inserted or changed meanwhile is reconciled once, from its final declaration.
+- Registrations made before the queued query runs join it, so a module that calls `registerComponent()` once per class still queries the document once.
+- [`whenDOMSettled()`](/api/dom/whenDOMSettled.html) waits for the query and every reconciliation, and for the eager mounts they start.
+
+```js
+import { getInstances, registerComponent, whenDOMSettled } from '@studiometa/js-toolkit';
+
+registerComponent(Slider);
+await whenDOMSettled();
+getInstances('Slider'); // every eager Slider of the page, mounted
+```
 
 ## It registers the family too
 

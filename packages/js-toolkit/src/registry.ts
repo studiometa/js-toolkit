@@ -227,7 +227,9 @@ if (!registryState.isReplacementListenerAttached) {
 }
 
 /**
- * Register a component and its merged family, then scan matching elements.
+ * Register a component and its merged family, then queue the scan of the
+ * elements declaring them in the background lane: the call returns before any
+ * element is reconciled, and `whenDOMSettled()` waits for them.
  *
  * The name comes from the merged config, like the instance's `$id` and the
  * `INSTANCES` map key it publishes itself under: a subclass which extends a
@@ -357,6 +359,7 @@ export function resetRegistry(): void {
   registryState.responsiveTask = null;
   registryState.unwatchBreakpoints?.();
   registryState.unwatchBreakpoints = null;
+  cancelQueuedScans();
 }
 
 /** Import and register a lazy entry once per name. Failed imports are not retried. */
@@ -669,21 +672,26 @@ function scan(root: Node): void {
 }
 
 /**
- * The names a registration call has added and not scanned yet, or `null`
- * outside a call. Module-local rather than shared runtime state: a batch opens
- * and closes within one synchronous call.
+ * The names a registration call has added and not queued for a scan yet, or
+ * `null` outside a call. Module-local rather than shared runtime state: a
+ * batch opens and closes within one synchronous call.
  */
 let pendingNames: Set<string> | null = null;
 
 /**
  * Run one registration call — its classes, their families and its lazy
- * entries — and then scan the document once for every name it added.
+ * entries — and then queue one scan of the document for every name it added.
  *
- * A manifest built from a glob holds every component of a site, and a
- * document query per name made registration cost one walk of the page per
- * name, in the caller's task. Registration stays synchronous: the controllers
- * exist when the call returns. A nested call, such as `registerComponent()`
- * inside a family, joins the batch that is already open.
+ * Registration itself is synchronous: the names are in the registry when the
+ * call returns. Finding and reconciling the elements which declare them is
+ * not. A manifest built from a glob holds every component of a site, and a
+ * page can declare many of them: reconciling them all in the caller's task —
+ * often the evaluation of the app module — was one long task. The scan runs
+ * in the background lane, and each element it finds is reconciled in a task
+ * of its own, so the scheduler's 5 ms slices cut the work wherever it is
+ * long. `whenDOMSettled()` waits for all of it. A nested call, such as
+ * `registerComponent()` inside a family, joins the batch that is already
+ * open.
  */
 function batchScans(register: () => void): void {
   if (pendingNames) {
@@ -697,7 +705,7 @@ function batchScans(register: () => void): void {
   } finally {
     pendingNames = null;
     // Names added before a failure are still scanned, as they were one by one.
-    scanNames(document.documentElement, names);
+    queueScan(names);
   }
 }
 
@@ -706,55 +714,116 @@ function scanName(name: string): void {
   if (pendingNames) {
     pendingNames.add(name);
   } else {
-    scanNames(document.documentElement, new Set([name]));
+    queueScan(new Set([name]));
   }
 }
 
 /**
- * Newly registered names — classes or lazy entries — only need their own
- * token matches. This avoids a full document walk for every registration
- * while inserted subtrees still use the one-pass scanner above.
+ * The names waiting for the queued document scan, and that scan. Calls made
+ * before it runs — one `registerComponent()` per class at the top of an app
+ * module — join it, so they cost one query between them. Module-local: two
+ * copies of the package scan for their own calls, and reconciling an element
+ * twice changes nothing the second time.
+ */
+let queuedNames: Set<string> | null = null;
+let queuedScanTask: ScheduledTask<void> | null = null;
+
+/** The elements queued for reconciliation, each with its own background task. */
+const queuedElements = new Map<HTMLElement, ScheduledTask<void>>();
+
+/** Scan the document for newly registered names in the background lane. */
+function queueScan(names: ReadonlySet<string>): void {
+  if (names.size === 0) {
+    return;
+  }
+  if (queuedNames) {
+    for (const name of names) {
+      queuedNames.add(name);
+    }
+    return;
+  }
+  const scanned = new Set(names);
+  queuedNames = scanned;
+  const task = defaultScheduler.background(() => {
+    queuedNames = null;
+    queuedScanTask = null;
+    for (const el of matchingElements(document.documentElement, scanned)) {
+      queueReconciliation(el);
+    }
+  });
+  queuedScanTask = task;
+  // Each reconciliation joins the lifecycle work while this task still runs,
+  // so `whenDOMSettled()` waits for every one of them.
+  trackDOMLifecycleWork(task.promise);
+}
+
+/**
+ * Reconcile one element in a background task of its own.
+ *
+ * The element is read when its turn comes, not when it was found: one removed
+ * in between is skipped, and one whose declaration changed is reconciled from
+ * its final tokens. Reconciliation is idempotent — a pair whose controller
+ * already matches is left alone — so an element the mutation processor
+ * reconciles too, because it was inserted or changed meanwhile, is neither
+ * scheduled nor mounted twice.
+ */
+function queueReconciliation(el: HTMLElement): void {
+  if (queuedElements.has(el)) {
+    return;
+  }
+  const task = defaultScheduler.background(() => {
+    queuedElements.delete(el);
+    if (el.isConnected) {
+      reconcileElement(el);
+    }
+  });
+  queuedElements.set(el, task);
+  trackDOMLifecycleWork(task.promise);
+}
+
+/** Drop every queued scan and reconciliation, for `resetRegistry()`. */
+function cancelQueuedScans(): void {
+  queuedScanTask?.cancel();
+  queuedScanTask = null;
+  queuedNames = null;
+  for (const task of queuedElements.values()) {
+    task.cancel();
+  }
+  queuedElements.clear();
+}
+
+/**
+ * The elements declaring any of the newly registered names — classes or lazy
+ * entries — in document order. Only their own token matches matter, which
+ * avoids a full document walk for every registration while inserted subtrees
+ * still use the one-pass scanner above.
  *
  * One name is found with its own selector. Several names are found with one
  * query for every element declaring anything, filtered by its tokens here: a
  * selector list joining every name's selector costs the browser about as much
  * as one query per name, because it matches each element against each
  * selector of the list. Measured in Chromium for a hundred names over a
- * 3 000-node page: 37 ms for the joined selector, under 1 ms for this filter. Either way an
- * element is reconciled once, in document order, since reconciliation reads
- * all of its tokens. Every spelling counts, as in `selectorFor()`: a scoped
- * declaration is a discovery candidate at any breakpoint.
+ * 3 000-node page: 37 ms for the joined selector, under 1 ms for this filter.
+ * Either way an element is listed once, since reconciliation reads all of its
+ * tokens. Every spelling counts, as in `selectorFor()`: a scoped declaration
+ * is a discovery candidate at any breakpoint.
  */
-function scanNames(root: Element, names: ReadonlySet<string>): void {
-  if (names.size === 0) {
-    return;
-  }
-  withActiveBreakpoint(() => reconcileMatches(root, names));
-}
-
-function reconcileMatches(root: Element, names: ReadonlySet<string>): void {
+function matchingElements(root: Element, names: ReadonlySet<string>): HTMLElement[] {
   if (names.size === 1) {
     const [name] = names;
-    for (const el of withinRoot(root, selectorFor(name))) {
-      reconcileElement(el);
-    }
-    return;
+    return withinRoot(root, selectorFor(name));
   }
 
   const attributes = [COMPONENT_ATTRIBUTE, ...responsiveAttributeNames(COMPONENT_ATTRIBUTE)];
   const selector = attributes.map((attribute) => `[${CSS.escape(attribute)}]`).join(',');
-  for (const el of withinRoot(root, selector)) {
-    if (
-      attributes.some((attribute) =>
-        el
-          .getAttribute(attribute)
-          ?.split(/\s+/)
-          .some((token) => names.has(token)),
-      )
-    ) {
-      reconcileElement(el);
-    }
-  }
+  return withinRoot(root, selector).filter((el) =>
+    attributes.some((attribute) =>
+      el
+        .getAttribute(attribute)
+        ?.split(/\s+/)
+        .some((token) => names.has(token)),
+    ),
+  );
 }
 
 /** The root and its descendants matching a selector, in document order. */

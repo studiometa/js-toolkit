@@ -432,8 +432,8 @@ describe('responsive component declarations', () => {
 
 /**
  * Reconciling an element reads the active breakpoint to resolve its scoped
- * declarations. A batch — an inserted subtree, one registration — reads it
- * once, not once per element: nothing can cross a breakpoint inside one
+ * declarations. A batch — an inserted subtree, a breakpoint crossing — reads
+ * it once, not once per element: nothing can cross a breakpoint inside one
  * synchronous call, and on a page of many components the per-element read
  * was a third of the reconciliation.
  */

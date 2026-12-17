@@ -165,10 +165,16 @@ function busyWait(duration: number): void {
  * Register a manifest over a page that already declares its names, and wait
  * for every import and mount. The markup is in place and settled before the
  * clock starts, so only the registration and what it triggers is measured.
+ * `copies` declares each name that many times; `filler` is markup the
+ * registration does not own, around it.
  */
-async function registerOnce(size: number, mountDuration: number): Promise<MountCost> {
-  const { manifest, html } = lazyPage(size, () => busyWait(mountDuration));
-  const [host] = buildPool(html, 1);
+async function registerOnce(
+  size: number,
+  mountDuration: number,
+  { copies = 1, filler = '' }: { copies?: number; filler?: string } = {},
+): Promise<MountCost> {
+  const { manifest, html } = lazyPage(size, () => busyWait(mountDuration), copies);
+  const [host] = buildPool(filler + html, 1);
   document.body.append(host);
   await whenDOMSettled();
   const cost = await watchLongTasks(async () => {
@@ -275,5 +281,25 @@ describe('mounting at page scale', () => {
   it('mounts 12 lazy eager components resolving together without blocking', async () => {
     const cost = await repeatCost(() => registerOnce(12, 8));
     expect(cost.longestTask).toBe(0);
+  }, 60000);
+
+  /**
+   * A manifest built from a glob, registered by the app module over a page
+   * which already declares its names: here 100 entries, each declared ten
+   * times, among 500 realistic components the manifest does not own.
+   *
+   * Registration adds the entries and returns; finding and reconciling the
+   * thousand elements runs in the background lane, one element per task, and
+   * so does each class's own scan when its module lands. Done in the caller's
+   * task and in the continuation of the imports instead, it measured one task
+   * of about 100 ms here on every repeat: twice the threshold on this machine,
+   * where the sliced version reads no long task at all.
+   */
+  it('registers a manifest of 100 entries over 1 000 declarations without blocking', async () => {
+    const cost = await repeatCost(() =>
+      registerOnce(100, 0, { copies: 10, filler: scenarios.realistic(500) }),
+    );
+    expect(cost.longestTask).toBe(0);
+    expect(cost.duration).toBeLessThan(SETTLE_CEILING);
   }, 60000);
 });

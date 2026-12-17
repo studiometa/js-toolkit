@@ -293,6 +293,7 @@ RegistryEntry = {
 ```
 
 - `registerComponent(Ctor)` registers an eager entry. `registerManifest(…)` registers lazy entries in the same map.
+- **Registration is synchronous; reconciliation is not.** A registration call adds its names and returns. One background task queries the document for every name the call added — calls made before it runs join it — and each element found is reconciled in a background task of its own, so the 5 ms slices cut a large page wherever it is long. `whenDOMSettled()` waits for the query and each reconciliation. An element removed before its turn is skipped. Reconciliation is idempotent, so an element the mutation processor also reconciles, because it was inserted or changed meanwhile, is neither scheduled nor mounted twice.
 - One name gives one entry, as with `customElements.define`. A collision gives a warning and the entry is ignored.
 - One element and component pair gives one controller. The controller holds the strategy of the pair and the source that it was scheduled against.
 - There is no `loadStrategy` and no `data-load`. See §11b.

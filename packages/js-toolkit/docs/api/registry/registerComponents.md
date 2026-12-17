@@ -4,7 +4,7 @@
 registerComponents(...classes: BaseConstructor[]): void
 ```
 
-[`registerComponent()`](./registerComponent.html) for several classes, in order. The document is scanned once for the whole call, after every class and its family are registered.
+[`registerComponent()`](./registerComponent.html) for several classes, in order. The document is scanned once for the whole call, after every class and its family are registered, in the background lane: the call returns before any element is reconciled. See [`registerComponent()`](./registerComponent.html#the-page-is-reconciled-after-the-call-returns).
 
 ## Usage
 

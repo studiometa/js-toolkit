@@ -24,6 +24,7 @@ async function replace(el: Element, html: string) {
 ## What it waits for
 
 - it **drains the pending mutation records**;
+- it **waits for the reconciliation a registration queued**: [`registerComponent()`](/api/registry/registerComponent.html), [`registerComponents()`](/api/registry/registerComponents.html) and [`registerManifest()`](/api/registry/registerManifest.html) return before the elements declaring their names are reconciled;
 - it **follows the mutation chains of eager lifecycle work**, so markup a `mounted()` inserts is covered too;
 - it resolves after the eager mounts **and the teardown**.
 

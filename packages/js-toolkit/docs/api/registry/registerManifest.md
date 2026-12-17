@@ -53,9 +53,11 @@ The entry's strategy stands in the middle slot for the `config.mountStrategy` of
 
 There is **no `data-load`**: deferring the import and deferring the mount are one decision. See [Autoloading](/guide/going-further/autoloading.html).
 
-## One query for the whole manifest
+## One query for the whole manifest, after the call returns
 
-The call is synchronous: each element that declares one of the new names has its trigger when the call returns. One query of the document finds them all, however many entries the manifest holds, so a manifest built from a glob over every component of a site costs one walk of the page, not one per entry. [`registerComponents()`](./registerComponents.html) does the same for its classes and their families.
+The call adds the entries to the registry and returns. Finding the elements that declare the new names, and giving each its trigger, runs afterwards in the background lane: one query of the document finds them all, however many entries the manifest holds, and each element is reconciled in a background task of its own, inside the scheduler's 5 ms slices. A manifest built from a glob over every component of a site therefore costs one walk of the page, not one per entry, and does not reconcile the whole page in the task that registers it — often the evaluation of the app module. [`registerComponents()`](./registerComponents.html) does the same for its classes and their families.
+
+An element removed before its turn is skipped, and one inserted or changed meanwhile is reconciled once, from its final declaration. Await [`whenDOMSettled()`](/api/dom/whenDOMSettled.html) when code needs the triggers in place and the eager components mounted.
 
 ## An eager lazy component mounts in the background lane
 

@@ -141,9 +141,9 @@ export function buildPool(html: string, count: number): HTMLElement[] {
 let lazyPages = 0;
 
 /**
- * A manifest of `size` eager entries and the markup declaring each once —
- * a site registering `fromMetaGlob(import.meta.glob(...))`. Every importer
- * resolves at once, as preloaded chunks do.
+ * A manifest of `size` eager entries and the markup declaring each
+ * `copies` times — a site registering `fromMetaGlob(import.meta.glob(...))`.
+ * Every importer resolves at once, as preloaded chunks do.
  *
  * Names are minted per call: the registry is page-wide and a name registers
  * once, so every measurement needs names nobody has registered yet.
@@ -151,6 +151,7 @@ let lazyPages = 0;
 export function lazyPage(
   size: number,
   onMount: () => void = () => {},
+  copies = 1,
 ): { manifest: ComponentManifest; html: string } {
   lazyPages += 1;
   const manifest: ComponentManifest = {};
@@ -167,7 +168,7 @@ export function lazyPage(
     }
 
     manifest[name] = () => Promise.resolve(ScaleLazy);
-    html += `<div data-component="${name}"></div>`;
+    html += `<div data-component="${name}"></div>`.repeat(copies);
   }
   return { manifest, html };
 }

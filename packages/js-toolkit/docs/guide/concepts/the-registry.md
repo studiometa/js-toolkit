@@ -20,6 +20,8 @@ RegistryEntry = {
 
 **One name gives one entry**, as with `customElements.define()`. A collision gives a `registry.conflict` warning and the entry is ignored — except for a lazy child declared by several parents, which is the normal case and wins quietly.
 
+**Registration is synchronous; reconciliation is not.** A registration call adds its entries and returns. One background task then queries the document for the names it added, and each element found is reconciled in a background task of its own, so a page with many components is cut into the scheduler's 5 ms slices instead of being reconciled in the task that registered them. [`whenDOMSettled()`](/api/dom/whenDOMSettled.html) waits for all of it.
+
 ## The controller
 
 **One element and component pair gives one controller.** The controller holds the strategy of the pair and the source it was scheduled against.
