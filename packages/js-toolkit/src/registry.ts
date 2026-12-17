@@ -373,35 +373,60 @@ function importComponent(name: string, target?: Element): Promise<void> {
     return Promise.resolve();
   }
 
+  const reportFailure = (error: unknown) => {
+    reportDiagnostic('component.load-failed', `Failed to load component "${name}".`, error, {
+      component: name,
+      target,
+    });
+  };
+
   const work = Promise.resolve()
     .then(() => entry.load())
     .then((module) => {
-      const ComponentClass = resolveComponentClass(module, name);
-      if (!ComponentClass) {
-        throw new TypeError(`"${name}" did not resolve to a component class.`);
-      }
-      const resolvedName = resolveConfig(ComponentClass).name;
-      if (resolvedName !== name) {
-        warnOnce(
-          entry.load,
-          name,
-          'registry.lazy-name-mismatch',
-          `"${name}" resolved to a component named "${resolvedName}".`,
-          { component: name, target },
-        );
-      }
-      manifest.delete(name);
-      registerComponent(ComponentClass);
-    })
-    .catch((error: unknown) => {
-      reportDiagnostic('component.load-failed', `Failed to load component "${name}".`, error, {
-        component: name,
-        target,
+      // Register in a background task of its own, not in the continuation of
+      // the import: modules which resolve together — preloaded chunks do —
+      // would otherwise register their families, option attributes and scans
+      // in one microtask checkpoint, which is one task. Tracked, so
+      // `whenDOMSettled()` waits for a module that has landed, whatever the
+      // strategy that imported it.
+      const task = defaultScheduler.background(() => {
+        try {
+          registerImported(name, entry, module, target);
+        } catch (error) {
+          reportFailure(error);
+        }
       });
-    });
+      trackDOMLifecycleWork(task.promise);
+      return task.promise;
+    }, reportFailure);
 
   imports.set(name, work);
   return work;
+}
+
+/** Register the class a lazy entry's module resolved to. */
+function registerImported(
+  name: string,
+  entry: ComponentManifestEntry,
+  module: unknown,
+  target?: Element,
+): void {
+  const ComponentClass = resolveComponentClass(module, name);
+  if (!ComponentClass) {
+    throw new TypeError(`"${name}" did not resolve to a component class.`);
+  }
+  const resolvedName = resolveConfig(ComponentClass).name;
+  if (resolvedName !== name) {
+    warnOnce(
+      entry.load,
+      name,
+      'registry.lazy-name-mismatch',
+      `"${name}" resolved to a component named "${resolvedName}".`,
+      { component: name, target },
+    );
+  }
+  manifest.delete(name);
+  registerComponent(ComponentClass);
 }
 
 /** Resolve a component class from a direct value, named export, or default export. */

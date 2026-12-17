@@ -620,6 +620,111 @@ describe('registering several names at once', () => {
 });
 
 /**
+ * A lazy module is registered — its family, its option attributes, its scan —
+ * in a background task of its own once it lands, not in the continuation of
+ * its import: modules which resolve together, as preloaded chunks do, would
+ * otherwise register in one microtask checkpoint, which is one task.
+ */
+describe('registering a lazy module once it lands', () => {
+  /**
+   * A lazy class whose config is first read by its registration, which then
+   * holds the thread for 10 ms — twice the background slice, so no turn can
+   * hold two registrations.
+   */
+  function defineHeavyRegistration(onRegister: () => void) {
+    counter += 1;
+    const config: BaseConfig = { name: `Heavy${counter}` };
+    let registered = false;
+
+    class Heavy extends Base {
+      static get config(): BaseConfig {
+        if (!registered) {
+          registered = true;
+          onRegister();
+          busyWait(10);
+        }
+        return config;
+      }
+    }
+
+    return { name: config.name, Heavy };
+  }
+
+  it('registers modules which resolve together in separate tasks', async () => {
+    const tasks = countTasks();
+    const { gate, release } = defineGate();
+    const seen: number[] = [];
+    const phases: string[] = [];
+    const entries: Record<string, () => Promise<unknown>> = {};
+    const elements: [HTMLElement, string][] = [];
+    for (let i = 0; i < 4; i += 1) {
+      const { name, Heavy } = defineHeavyRegistration(() => {
+        seen.push(tasks.read());
+        phases.push(defaultScheduler.phase);
+      });
+      elements.push([render(name), name]);
+      entries[name] = async () => {
+        await gate;
+        return Heavy;
+      };
+    }
+    registerManifest(entries);
+    await settle();
+
+    release();
+    await whenDOMSettled();
+    tasks.stop();
+
+    expect(seen).toHaveLength(4);
+    expect(new Set(seen).size).toBe(4);
+    expect(phases).toEqual(['background', 'background', 'background', 'background']);
+    for (const [el, name] of elements) {
+      expect(getInstance(el, name)?.$isMounted).toBe(true);
+    }
+  });
+
+  it('is awaited by whenDOMSettled()', async () => {
+    let registrations = 0;
+    const { name, Heavy } = defineHeavyRegistration(() => {
+      registrations += 1;
+    });
+    const { gate, release } = defineGate();
+    const el = render(name);
+    registerManifest({
+      [name]: async () => {
+        await gate;
+        return Heavy;
+      },
+    });
+    await settle();
+
+    release();
+    await drainMicrotasks();
+    // Landed, and not registered yet: the registration waits for its task.
+    expect(registrations).toBe(0);
+
+    await whenDOMSettled();
+
+    expect(registrations).toBe(1);
+    expect(getInstance(el, name)?.$isMounted).toBe(true);
+  });
+
+  it('still reports a module answering to another name', async () => {
+    const { Lazy } = defineLazy();
+    counter += 1;
+    const token = `Alias${counter}`;
+    const log = captureDiagnostics();
+
+    registerManifest({ [token]: async () => Lazy });
+    render(token);
+    await whenDOMSettled();
+    log.stop();
+
+    expect(log.codes).toEqual([DIAGNOSTICS.registry.lazyNameMismatch]);
+  });
+});
+
+/**
  * Registration adds names to the registry and returns. Finding the elements
  * which declare them and reconciling each runs in the background lane, one
  * element per task, so a page with many components does not reconcile them

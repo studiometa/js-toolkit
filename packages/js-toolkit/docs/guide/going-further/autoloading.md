@@ -20,7 +20,7 @@ An entry is either the importer itself, or an object with `load` and an optional
 
 - **One name, one entry**, across eager classes and manifests alike. A token an eager class or an earlier manifest owns gives a `manifest.duplicate-token` warning and is ignored.
 - **No dependency and no bundler knowledge.** The value is a function that returns a promise. `import.meta.glob`, `import.meta.webpackContext` and a generated manifest all produce that shape.
-- **The registry stays the only constructor.** The import ends in `registerComponent(ComponentClass)`.
+- **The registry stays the only constructor.** The import ends in `registerComponent(ComponentClass)`, in a background task of its own.
 - **One import per name, one failure report per name.** A failure emits one `component.load-failed` diagnostic and is never retried.
 - **A class whose `config.name` differs from its token** gives a `registry.lazy-name-mismatch` warning.
 - The class is resolved out of the imported module for you, so a hand-written entry is `Slider: () => import('./Slider.js')` with nothing to unwrap.

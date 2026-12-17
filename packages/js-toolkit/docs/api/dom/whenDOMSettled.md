@@ -28,7 +28,7 @@ async function replace(el: Element, html: string) {
 - it **follows the mutation chains of eager lifecycle work**, so markup a `mounted()` inserts is covered too;
 - it resolves after the eager mounts **and the teardown**.
 
-An **eager lazy** component is covered: the import promise joins the lifecycle-work set for the eager trigger only, so an awaited `swap()` waits for download, registration and mount.
+An **eager lazy** component is covered: the import promise joins the lifecycle-work set for the eager trigger only, so an awaited `swap()` waits for download, registration and mount. A module that has landed, whatever strategy imported it, is registered in a background task that this waits for.
 
 Breakpoint work runs through the background lane, so a crossing's teardown, import and mount work is covered as well.
 

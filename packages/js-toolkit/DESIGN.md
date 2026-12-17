@@ -992,7 +992,7 @@ registerManifest({
 
 - **One name, one entry**, across both halves. A token that an eager class or an earlier manifest owns gives a warning and is ignored.
 - **No dependency and no bundler knowledge.** The value is a function that returns a promise. `import.meta.glob`, `import.meta.webpackContext` and a generated manifest all produce that shape. Core names none of them.
-- **The registry stays the only constructor.** The import ends in `registerComponent(ComponentClass)`. Autoload never touches `new`, the instance map, or a mount hook.
+- **The registry stays the only constructor.** The import ends in `registerComponent(ComponentClass)`, called from a background task of its own rather than from the import's continuation, so modules that resolve together register one task at a time. Autoload never touches `new`, the instance map, or a mount hook.
 - **One scheduling algorithm.** A name resolves to one source, and one controller holds the current decision of the pair. The arrival of the class is a change of source, so the pass that replaces a controller turns a spent import trigger into a mount. A one-shot trigger mounts on the import that proves its condition; an eager one mounts in the background lane like any eager mount, never in the import's continuation; a reversible one is observed again. Both facts come from `mountStrategyBehaviour()`.
 - **A trigger stands down without a teardown of its own.** A controller marks itself spent. A spent controller is not the current pair, so a second trigger is inert. The teardown runs from the ordinary controller replacement.
 - **An unloaded declaration is invisible** to `$query`, `$closest`, `$watchChildren` and `getInstances()`, because nothing is constructed at discovery.
