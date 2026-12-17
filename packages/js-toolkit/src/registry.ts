@@ -38,6 +38,7 @@ import {
   observeResponsiveAttribute,
   responsiveAttributeNames,
   watchBreakpoint,
+  withActiveBreakpoint,
 } from './responsive-options.js';
 import { defaultScheduler, type ScheduledTask } from './scheduler.js';
 import { getSharedRuntimeSlot } from './shared-runtime.js';
@@ -190,13 +191,15 @@ function scheduleResponsiveReconciliation(elements: Iterable<HTMLElement>): void
   const task = defaultScheduler.background(() => {
     const batch = registryState.pendingResponsiveElements;
     registryState.pendingResponsiveElements = new Set();
-    for (const el of batch) {
-      if (el.isConnected) {
-        reconcileElement(el);
-      } else {
-        syncResponsiveElement(el);
+    withActiveBreakpoint(() => {
+      for (const el of batch) {
+        if (el.isConnected) {
+          reconcileElement(el);
+        } else {
+          syncResponsiveElement(el);
+        }
       }
-    }
+    });
   });
   registryState.responsiveTask = task;
   trackDOMLifecycleWork(task.promise);
@@ -726,6 +729,10 @@ function scanNames(root: Element, names: ReadonlySet<string>): void {
   if (names.size === 0) {
     return;
   }
+  withActiveBreakpoint(() => reconcileMatches(root, names));
+}
+
+function reconcileMatches(root: Element, names: ReadonlySet<string>): void {
   if (names.size === 1) {
     const [name] = names;
     for (const el of withinRoot(root, selectorFor(name))) {
@@ -863,6 +870,11 @@ function scanAddedNodes(records: readonly DOMMutationRecord[]): void {
 }
 
 function processMutations(records: readonly DOMMutationRecord[]): void {
+  // One read of the active breakpoint for the whole batch, not one per element.
+  withActiveBreakpoint(() => applyMutations(records));
+}
+
+function applyMutations(records: readonly DOMMutationRecord[]): void {
   // Teardown must finish before a moved node mounts under its new ancestor.
   unmountRemovedSubtrees(records);
   // Every attribute of the batch is collected before any of them is applied,
