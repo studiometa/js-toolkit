@@ -18,6 +18,8 @@ A mount strategy decides **when** the registry mounts an instance. It constructs
 
 **One-shot and reversible are separate values.** `visible` mounts once and stays. `in-view` mounts and unmounts on each crossing.
 
+**`eager` mounts in the background lane**, one task per element inside the scheduler's 5 ms slices, so a page full of components does not block the main thread. A lazy component whose module just arrived mounts the same way.
+
 ## Declaring one
 
 A component declares its default in its config; any element overrides it with `data-mount`:

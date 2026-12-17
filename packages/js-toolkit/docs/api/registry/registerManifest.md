@@ -53,6 +53,10 @@ The entry's strategy stands in the middle slot for the `config.mountStrategy` of
 
 There is **no `data-load`**: deferring the import and deferring the mount are one decision. See [Autoloading](/guide/going-further/autoloading.html).
 
+## An eager lazy component mounts in the background lane
+
+When the module of an **eager** entry arrives, its components mount like any eager component: one background task per element, in the scheduler's 5 ms slices. They do not mount in the continuation of the import, so modules that resolve together — preloaded chunks do — do not mount all of their components in one long task. A one-shot condition that already fired (`visible`, `idle`, `interaction`) mounts as soon as the class registers: the import proves it.
+
 ## `whenDOMSettled()` covers an eager lazy component
 
 The import promise joins the lifecycle-work set for the **eager** trigger only, so [`swap()`](/api/dom/swap.html) waits for download, registration and mount — and still never waits on a viewport, an idle callback, an interaction or a media query.

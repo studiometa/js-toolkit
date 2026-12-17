@@ -5,6 +5,7 @@ import { whenDOMSettled } from './dom-mutations.js';
 import { EVENTS } from './events.js';
 import { getInstance, getInstances } from './instances.js';
 import { registerComponent, registerManifest } from './registry.js';
+import { defaultScheduler } from './scheduler.js';
 import { captureDiagnostics, resetDom, settle, waitFor } from './test/index.js';
 
 /** Positions used to control viewport strategies. */
@@ -75,6 +76,72 @@ async function quiet(): Promise<void> {
 }
 
 afterEach(resetDom);
+
+/** Hold the main thread, as a component with a costly `mounted()` does. */
+function busyWait(duration: number): void {
+  const end = performance.now() + duration;
+  while (performance.now() < end) {
+    // Spin: the point is to keep the task running.
+  }
+}
+
+/** A lazy component which calls `onMount` from its `mounted()` hook. */
+function defineProbe(onMount: () => void = () => {}) {
+  counter += 1;
+  const name = `Probe${counter}`;
+
+  class Probe extends Base {
+    static config: BaseConfig = { name };
+
+    mounted(): void {
+      onMount();
+    }
+  }
+
+  return { name, Probe, load: async () => Probe };
+}
+
+/** A promise the test resolves, standing in for a module still downloading. */
+function defineGate() {
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { gate, release };
+}
+
+/**
+ * Let every microtask queued so far run, and the ones they queue, without
+ * letting a task run. A mount that happens here happens in the continuation of
+ * the import, inside the task that resolved it.
+ */
+async function drainMicrotasks(): Promise<void> {
+  for (let i = 0; i < 20; i += 1) {
+    await Promise.resolve();
+  }
+}
+
+/**
+ * Count the timer tasks which run while it is started. Two reads in one task
+ * read the same value; two reads with a task boundary between them read
+ * different values, because a timer due during a busy task runs before the
+ * next background turn — the background lane is the lowest priority there is.
+ * A timer, not a message: a message loop would never let a background task
+ * run, and the nesting clamp keeps this one from spinning.
+ */
+function countTasks() {
+  let count = 0;
+  let handle = 0;
+  const tick = () => {
+    count += 1;
+    handle = window.setTimeout(tick, 0);
+  };
+  handle = window.setTimeout(tick, 0);
+  return {
+    read: () => count,
+    stop: () => window.clearTimeout(handle),
+  };
+}
 
 describe('registerManifest', () => {
   it('imports and mounts a component declared before the manifest', async () => {
@@ -343,6 +410,135 @@ describe('whenDOMSettled and a lazy component', () => {
     await whenDOMSettled();
 
     expect(importCount()).toBe(0);
+  });
+});
+
+/**
+ * An eager lazy component mounts like any eager component: one background
+ * task per element, inside the scheduler's 5 ms slices. Mounting it from the
+ * import's continuation instead would put every module that resolves in the
+ * same task — preloaded chunks resolve together — into one long task.
+ */
+describe('an eager lazy component once its module resolves', () => {
+  it('mounts in the background lane, not in the continuation of its import', async () => {
+    const phases: string[] = [];
+    const { name, Probe } = defineProbe(() => phases.push(defaultScheduler.phase));
+    const { gate, release } = defineGate();
+    const el = render(name);
+    let imports = 0;
+    registerManifest({
+      [name]: async () => {
+        imports += 1;
+        await gate;
+        return Probe;
+      },
+    });
+    await waitFor(() => imports > 0);
+
+    release();
+    await drainMicrotasks();
+
+    expect(getInstance(el, name)).toBeUndefined();
+
+    await whenDOMSettled();
+
+    expect(getInstance(el, name)?.$isMounted).toBe(true);
+    expect(phases).toEqual(['background']);
+  });
+
+  it('mounts components whose modules resolve together in separate tasks', async () => {
+    const tasks = countTasks();
+    const { gate, release } = defineGate();
+    const seen: number[] = [];
+    const entries: Record<string, () => Promise<unknown>> = {};
+    for (let i = 0; i < 4; i += 1) {
+      // 10 ms is twice the background slice, so no turn can hold two mounts.
+      const { name, Probe } = defineProbe(() => {
+        seen.push(tasks.read());
+        busyWait(10);
+      });
+      render(name);
+      entries[name] = async () => {
+        await gate;
+        return Probe;
+      };
+    }
+    registerManifest(entries);
+    await settle();
+
+    release();
+    await whenDOMSettled();
+    tasks.stop();
+
+    expect(seen).toHaveLength(4);
+    expect(new Set(seen).size).toBe(4);
+  });
+
+  it('does not mount an element removed before its turn', async () => {
+    const mounted = vi.fn();
+    const { name, Probe } = defineProbe(mounted);
+    const { gate, release } = defineGate();
+    const el = render(name);
+    registerManifest({
+      [name]: async () => {
+        await gate;
+        return Probe;
+      },
+    });
+    await settle();
+
+    release();
+    await drainMicrotasks();
+    el.remove();
+    await whenDOMSettled();
+
+    expect(mounted).not.toHaveBeenCalled();
+    expect(getInstance(el, name)).toBeUndefined();
+  });
+
+  it('does not mount a declaration withdrawn before its turn', async () => {
+    const mounted = vi.fn();
+    const { name, Probe } = defineProbe(mounted);
+    const { gate, release } = defineGate();
+    const el = render(name);
+    registerManifest({
+      [name]: async () => {
+        await gate;
+        return Probe;
+      },
+    });
+    await settle();
+
+    release();
+    await drainMicrotasks();
+    el.setAttribute('data-component', 'Unregistered');
+    await whenDOMSettled();
+
+    expect(mounted).not.toHaveBeenCalled();
+    expect(getInstance(el, name)).toBeUndefined();
+  });
+
+  // A one-shot condition is proved by the import, so it still mounts at once.
+  it('still mounts a fired one-shot trigger as soon as its class registers', async () => {
+    const phases: string[] = [];
+    const { name, Probe } = defineProbe(() => phases.push(defaultScheduler.phase));
+    const { gate, release } = defineGate();
+    // Keep the element away from the pointer because `pointerenter` counts as interaction.
+    const el = render(name, { 'data-mount': 'interaction' }, OFFSCREEN);
+    registerManifest({
+      [name]: async () => {
+        await gate;
+        return Probe;
+      },
+    });
+    await settle();
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+
+    release();
+    await drainMicrotasks();
+
+    expect(getInstance(el, name)?.$isMounted).toBe(true);
+    expect(phases).toEqual(['idle']);
   });
 });
 

@@ -590,7 +590,14 @@ function schedule(el: HTMLElement, name: string): void {
   // A one-shot condition cannot fire twice, so waiting for it again would
   // leave the component unmounted forever; the import is the proof it was
   // satisfied. A reversible condition is simply observed again.
-  if (wasSatisfied && !reversible && isBaseConstructor(source)) {
+  //
+  // An eager trigger has no condition to prove, and the strategy just applied
+  // has already posted the mount to the background lane, tracked for DOM
+  // settlement and cancelled by this controller's disposal. That is where it
+  // stays: mounting here would run in the import's continuation, and modules
+  // which resolve together — preloaded chunks do — would mount every one of
+  // their components in one task.
+  if (wasSatisfied && !reversible && !eager && isBaseConstructor(source)) {
     controller.dispose();
     mountPair(el, name, source, controller);
   }

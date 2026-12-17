@@ -7,7 +7,7 @@
  */
 import { Base, type BaseConfig, type RefEvent } from './Base.js';
 import { whenDOMSettled } from './dom-mutations.js';
-import { registerComponents } from './registry.js';
+import { registerComponents, type ComponentManifest } from './registry.js';
 
 /** Nothing declared: the floor of what mounting one component costs. */
 class ScaleFlat extends Base {
@@ -136,6 +136,40 @@ export function buildPool(html: string, count: number): HTMLElement[] {
   const template = document.createElement('div');
   template.innerHTML = html;
   return Array.from({ length: count }, () => template.cloneNode(true) as HTMLElement);
+}
+
+let lazyPages = 0;
+
+/**
+ * A manifest of `size` eager entries and the markup declaring each once —
+ * a site registering `fromMetaGlob(import.meta.glob(...))`. Every importer
+ * resolves at once, as preloaded chunks do.
+ *
+ * Names are minted per call: the registry is page-wide and a name registers
+ * once, so every measurement needs names nobody has registered yet.
+ */
+export function lazyPage(
+  size: number,
+  onMount: () => void = () => {},
+): { manifest: ComponentManifest; html: string } {
+  lazyPages += 1;
+  const manifest: ComponentManifest = {};
+  let html = '';
+  for (let index = 0; index < size; index += 1) {
+    const name = `ScaleLazy-${lazyPages}-${index}`;
+
+    class ScaleLazy extends Base {
+      static config: BaseConfig = { name };
+
+      mounted(): void {
+        onMount();
+      }
+    }
+
+    manifest[name] = () => Promise.resolve(ScaleLazy);
+    html += `<div data-component="${name}"></div>`;
+  }
+  return { manifest, html };
 }
 
 /** Empty the document and let the registry finish tearing everything down. */

@@ -41,6 +41,7 @@ There is **no `data-load`** and no compatibility shim for it. A page that used `
 
 One scheduling algorithm covers both halves. A name resolves to one source, and one controller holds the current decision of the element/component pair. The arrival of the class is a _change of source_, so the pass that replaces a controller turns a spent import trigger into a mount:
 
+- an **eager** trigger mounts in the background lane, one task per element, like any eager component — never in the continuation of the import, so modules that resolve together do not mount in one long task;
 - a **one-shot** trigger (`visible`, `idle`, `interaction`) mounts on the import that proved its condition;
 - a **reversible** one (`in-view`, `media:`) is observed again.
 

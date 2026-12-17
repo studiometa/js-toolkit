@@ -26,7 +26,7 @@ RegistryEntry = {
 
 That single object is what makes eager, lazy and conditional mounting one algorithm:
 
-- The arrival of a lazy class is a **change of source**, so the pass that replaces a controller turns a spent import trigger into a mount.
+- The arrival of a lazy class is a **change of source**, so the pass that replaces a controller turns a spent import trigger into a mount. An eager pair mounts in the background lane like any eager mount; a one-shot condition mounts at once, since the import proves it fired.
 - A trigger stands down without a teardown of its own: a controller marks itself spent, a spent controller is not the current pair, and so a second trigger is inert. The teardown runs from the ordinary controller replacement.
 - Controller identity guards a queued callback of a disposed strategy.
 
