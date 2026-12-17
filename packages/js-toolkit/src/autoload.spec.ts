@@ -1446,4 +1446,24 @@ describe('the promise a registration call returns', () => {
     release();
     await whenDOMSettled();
   });
+
+  it('does not register a module that lands after resetRegistry()', async () => {
+    const lazy = defineLazy();
+    const { gate, release } = defineGate();
+    const el = render(lazy.name);
+
+    void registerManifest({
+      [lazy.name]: async () => {
+        await gate;
+        return lazy.Lazy;
+      },
+    });
+    await quiet();
+
+    resetRegistry();
+    release();
+    await whenDOMSettled();
+
+    expect(getInstance(el, lazy.name)).toBeUndefined();
+  });
 });

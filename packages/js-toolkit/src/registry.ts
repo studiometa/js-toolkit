@@ -393,9 +393,16 @@ function importComponent(name: string, target?: Element): Promise<void> {
     });
   };
 
-  const work = Promise.resolve()
+  // `resetRegistry()` drops the import from `imports`: a module that lands
+  // afterwards belongs to a registry that no longer exists and is ignored,
+  // before its task is posted and again when the task runs.
+  const isCurrent = () => imports.get(name) === work;
+  const work: Promise<void> = Promise.resolve()
     .then(() => entry.load())
     .then((module) => {
+      if (!isCurrent()) {
+        return;
+      }
       // Register in a background task of its own, not in the continuation of
       // the import: modules which resolve together — preloaded chunks do —
       // would otherwise register their families, option attributes and scans
@@ -403,6 +410,9 @@ function importComponent(name: string, target?: Element): Promise<void> {
       // `whenDOMSettled()` waits for a module that has landed, whatever the
       // strategy that imported it.
       const task = defaultScheduler.background(() => {
+        if (!isCurrent()) {
+          return;
+        }
         const trackers = importTrackers.get(name) ?? NO_TRACKERS;
         importTrackers.delete(name);
         withTrackers(trackers, () => {
