@@ -1,11 +1,11 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { Base, type BaseConfig } from './Base.js';
 import { DIAGNOSTICS } from './diagnostic-contract.js';
 import { whenDOMSettled } from './dom-mutations.js';
 import { getInstance, getInstances, getMountedInstances } from './instances.js';
 import { registerComponent, registerManifest } from './registry.js';
-import { BREAKPOINTS, setBreakpoints } from './services/breakpoint.js';
+import { BREAKPOINTS, setBreakpoints, useBreakpoint } from './services/breakpoint.js';
 import { captureDiagnostics, resetDom, settle } from './test/index.js';
 
 let counter = 0;
@@ -427,5 +427,65 @@ describe('responsive component declarations', () => {
     });
 
     expect(added).toBe(0);
+  });
+});
+
+/**
+ * Reconciling an element reads the active breakpoint to resolve its scoped
+ * declarations. A batch — an inserted subtree, a breakpoint crossing — reads
+ * it once, not once per element: nothing can cross a breakpoint inside one
+ * synchronous call, and on a page of many components the per-element read
+ * was a third of the reconciliation.
+ */
+describe('the active breakpoint during reconciliation', () => {
+  it('is read once for a batch of elements', async () => {
+    const { name, Tracked } = defineTracked('Batched');
+    register({ name, Tracked });
+    await whenDOMSettled();
+    const container = document.createElement('div');
+    for (let index = 0; index < 20; index += 1) {
+      const el = document.createElement('div');
+      el.setAttribute('data-component', name);
+      // A strategy that waits keeps every mount, and its option reads, out of the count.
+      el.setAttribute('data-mount', 'interaction');
+      container.append(el);
+    }
+    const props = vi.spyOn(useBreakpoint(), 'props');
+
+    try {
+      document.body.append(container);
+      await whenDOMSettled();
+      expect(props).toHaveBeenCalledTimes(1);
+    } finally {
+      props.mockRestore();
+    }
+  });
+
+  it('sees a crossing between two batches', async () => {
+    await page.viewport(400, 600);
+    setBreakpoints({ narrow: '0rem', wide: '40rem' });
+    const narrow = defineTracked('NarrowOnly');
+    const wide = defineTracked('WideOnly');
+    register(narrow, wide);
+    const declarations = {
+      'data-component:narrow': narrow.name,
+      'data-component:wide': wide.name,
+    };
+
+    try {
+      const first = render(declarations);
+      await whenDOMSettled();
+      expect(instance(first, narrow.name)?.$isMounted).toBe(true);
+      expect(instance(first, wide.name)).toBeUndefined();
+
+      await page.viewport(800, 600);
+      await settle();
+      const second = render(declarations);
+      await whenDOMSettled();
+      expect(instance(second, wide.name)?.$isMounted).toBe(true);
+      expect(instance(second, narrow.name)).toBeUndefined();
+    } finally {
+      await page.viewport(414, 896);
+    }
   });
 });

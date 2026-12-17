@@ -1,6 +1,7 @@
 import {
   DIAGNOSTICS,
   EVENTS,
+  registerManifest as rootRegisterManifest,
   watchAttributes as rootWatchAttributes,
   type AttributeChange as RootAttributeChange,
   type AttributeWatcher as RootAttributeWatcher,
@@ -9,6 +10,7 @@ import {
   type ToolkitDiagnosticSeverity,
 } from '@studiometa/js-toolkit';
 import diagnosticsFromSubpath from '@studiometa/js-toolkit/DIAGNOSTICS';
+import subpathRegisterManifest from '@studiometa/js-toolkit/registerManifest';
 import subpathWatchAttributes, {
   watchAttributes as namedSubpathWatchAttributes,
   type AttributeChange as SubpathAttributeChange,
@@ -62,7 +64,13 @@ void removedToolkitErrorExports;
 // @ts-expect-error warning diagnostics do not carry an error.
 warning.error = new Error('not allowed');
 
+// A registration resolves with nothing once its own work has settled.
+const registered: Promise<void> = rootRegisterManifest({});
+const subpathRegistered: Promise<void> = subpathRegisterManifest({});
+
 void [
+  registered,
+  subpathRegistered,
   rootSignature,
   namedSubpathSignature,
   defaultSubpathSignature,

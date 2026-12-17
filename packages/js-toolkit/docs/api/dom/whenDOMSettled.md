@@ -24,12 +24,22 @@ async function replace(el: Element, html: string) {
 ## What it waits for
 
 - it **drains the pending mutation records**;
+- it **waits for the reconciliation a registration queued**: [`registerComponent()`](/api/registry/registerComponent.html), [`registerComponents()`](/api/registry/registerComponents.html) and [`registerManifest()`](/api/registry/registerManifest.html) return before the elements declaring their names are reconciled;
 - it **follows the mutation chains of eager lifecycle work**, so markup a `mounted()` inserts is covered too;
 - it resolves after the eager mounts **and the teardown**.
 
-An **eager lazy** component is covered: the import promise joins the lifecycle-work set for the eager trigger only, so an awaited `swap()` waits for download, registration and mount.
+An **eager lazy** component is covered: the import promise joins the lifecycle-work set for the eager trigger only, so an awaited `swap()` waits for download, registration and mount. A module that has landed, whatever strategy imported it, is registered in a background task that this waits for.
 
 Breakpoint work runs through the background lane, so a crossing's teardown, import and mount work is covered as well.
+
+## A registration's own promise
+
+The three registration calls return a promise that waits for the part of this work **the call started**: its document query, the reconciliation of the elements it found, and their eager mounts and eager imports. `whenDOMSettled()` waits for everything pending in the document, whoever started it — other registrations, mutations, breakpoint crossings. After `await registerManifest(...)`, the call's eager components are mounted; after `await whenDOMSettled()`, every eager component of the page is.
+
+```js
+await registerManifest(manifest); // this manifest's eager components
+await whenDOMSettled(); // and everything else pending in the document
+```
 
 ## What it does not wait for
 

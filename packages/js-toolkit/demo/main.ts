@@ -6,4 +6,4 @@ import { TodoList } from './components/TodoList.js';
 
 // One call: each parent registers its `config.components` recursively,
 // every registered name auto-mounts through the single MutationObserver.
-registerComponents(Accordion, Slider, TodoList, Reveal);
+void registerComponents(Accordion, Slider, TodoList, Reveal);

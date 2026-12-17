@@ -40,9 +40,11 @@ import { whenDOMSettled } from './dom-mutations.js';
 import {
   buildPool,
   clearDocument,
+  lazyPage,
   registerScaleComponents,
   scenarios,
 } from './mount-at-scale.fixtures.js';
+import { registerManifest } from './registry.js';
 
 registerScaleComponents();
 
@@ -133,10 +135,15 @@ async function mountOnce(html: string): Promise<MountCost> {
  * task", never "no long task longer than N".
  */
 async function mountCost(html: string): Promise<MountCost> {
-  await mountOnce(html);
+  return repeatCost(() => mountOnce(html));
+}
+
+/** The reduction `mountCost()` describes, for any one measurement. */
+async function repeatCost(measure: () => Promise<MountCost>): Promise<MountCost> {
+  await measure();
   const runs: MountCost[] = [];
   for (let index = 0; index < REPEATS; index += 1) {
-    runs.push(await mountOnce(html));
+    runs.push(await measure());
   }
   const blocked = runs.map((run) => run.longestTask).sort((a, b) => a - b);
   return {
@@ -144,6 +151,38 @@ async function mountCost(html: string): Promise<MountCost> {
     // The second worst, so the single worst repeat is discarded.
     longestTask: blocked[blocked.length - 2],
   };
+}
+
+/** Hold the main thread, as a component with a costly `mounted()` does. */
+function busyWait(duration: number): void {
+  const end = performance.now() + duration;
+  while (performance.now() < end) {
+    // Spin: the point is to keep the task running.
+  }
+}
+
+/**
+ * Register a manifest over a page that already declares its names, and wait
+ * for every import and mount. The markup is in place and settled before the
+ * clock starts, so only the registration and what it triggers is measured.
+ * `copies` declares each name that many times; `filler` is markup the
+ * registration does not own, around it.
+ */
+async function registerOnce(
+  size: number,
+  mountDuration: number,
+  { copies = 1, filler = '' }: { copies?: number; filler?: string } = {},
+): Promise<MountCost> {
+  const { manifest, html } = lazyPage(size, () => busyWait(mountDuration), copies);
+  const [host] = buildPool(filler + html, 1);
+  document.body.append(host);
+  await whenDOMSettled();
+  const cost = await watchLongTasks(async () => {
+    registerManifest(manifest);
+    await whenDOMSettled();
+  });
+  await clearDocument();
+  return cost;
 }
 
 /**
@@ -224,5 +263,43 @@ describe('mounting at page scale', () => {
   it('mounts a four-deep tree for what a flat one costs', async () => {
     const ratio = await costRatio(scenarios.flat(5000), scenarios.nested(5000));
     expect(ratio).toBeLessThan(1.8);
+  }, 60000);
+
+  /**
+   * Lazy eager components whose modules resolve in the same task — preloaded
+   * chunks do — must mount one background turn at a time, like any eager
+   * component. Mounted from the import's continuation instead, all twelve
+   * land in that one task.
+   *
+   * Each `mounted()` holds the thread for 8 ms, so the twelve weigh about
+   * 100 ms together: twice the long-task threshold if they share a task, and
+   * a sixth of it each when they do not. This guard does not depend on the
+   * runner's speed, because the weight is a busy-wait, not work: a slower
+   * runner adds framework time to each 8 ms turn, and it would have to add
+   * 42 ms to one of them to fail it.
+   */
+  it('mounts 12 lazy eager components resolving together without blocking', async () => {
+    const cost = await repeatCost(() => registerOnce(12, 8));
+    expect(cost.longestTask).toBe(0);
+  }, 60000);
+
+  /**
+   * A manifest built from a glob, registered by the app module over a page
+   * which already declares its names: here 100 entries, each declared ten
+   * times, among 500 realistic components the manifest does not own.
+   *
+   * Registration adds the entries and returns; finding and reconciling the
+   * thousand elements runs in the background lane, one element per task, and
+   * so does each class's own scan when its module lands. Done in the caller's
+   * task and in the continuation of the imports instead, it measured one task
+   * of about 100 ms here on every repeat: twice the threshold on this machine,
+   * where the sliced version reads no long task at all.
+   */
+  it('registers a manifest of 100 entries over 1 000 declarations without blocking', async () => {
+    const cost = await repeatCost(() =>
+      registerOnce(100, 0, { copies: 10, filler: scenarios.realistic(500) }),
+    );
+    expect(cost.longestTask).toBe(0);
+    expect(cost.duration).toBeLessThan(SETTLE_CEILING);
   }, 60000);
 });

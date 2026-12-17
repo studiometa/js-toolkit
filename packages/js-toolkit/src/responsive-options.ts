@@ -56,9 +56,51 @@ export function observeResponsiveAttribute(attribute: string): void {
   registerDOMOptionAttributes(scopedAttributes(attribute));
 }
 
+/**
+ * The breakpoint read by the reconciliation batch in progress, and how many
+ * batches are open. Module-local rather than shared runtime state, like the
+ * registry's pending names: a batch opens and closes within one synchronous
+ * call, so it never outlives the copy of the package that opened it.
+ */
+let batchBreakpoint: string | null = null;
+let batchDepth = 0;
+
+// Per copy, unlike the shared listener above: each copy owns its own batch.
+onBreakpointsReplaced(() => {
+  batchBreakpoint = null;
+});
+
+/**
+ * Run a synchronous batch of reconciliations which read the active breakpoint
+ * once between them instead of once per element.
+ *
+ * Nothing can cross a breakpoint inside one synchronous call: a media query
+ * changes between tasks. The read is still lazy, so a batch which reconciles
+ * nothing reads nothing, and it is forgotten when the outermost batch closes,
+ * so the next batch sees a crossing that happened in between. Replacing the
+ * breakpoint set forgets it at once, since a mount inside the batch can do so.
+ *
+ * @internal
+ */
+export function withActiveBreakpoint<T>(run: () => T): T {
+  batchDepth += 1;
+  try {
+    return run();
+  } finally {
+    batchDepth -= 1;
+    if (batchDepth === 0) {
+      batchBreakpoint = null;
+    }
+  }
+}
+
 /** Return the widest matching breakpoint without creating a subscription. */
 export function activeBreakpoint(): string {
-  return useBreakpoint().props().name;
+  if (batchDepth === 0) {
+    return useBreakpoint().props().name;
+  }
+  batchBreakpoint ??= useBreakpoint().props().name;
+  return batchBreakpoint;
 }
 
 /**

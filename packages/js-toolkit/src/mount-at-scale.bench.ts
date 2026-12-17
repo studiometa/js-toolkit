@@ -16,10 +16,12 @@ import { whenDOMSettled } from './dom-mutations.js';
 import {
   buildPool,
   clearDocument,
+  lazyPage,
   registerScaleComponents,
   scenarios,
   type ScenarioName,
 } from './mount-at-scale.fixtures.js';
+import { registerManifest, type ComponentManifest } from './registry.js';
 
 registerScaleComponents();
 
@@ -122,6 +124,51 @@ describe.each(SIZES)(`mount %i flat components, 1 vs ${BATCHES} insertions`, (si
       teardown() {
         document.body.replaceChildren();
         pool = [];
+      },
+    },
+  );
+});
+
+/**
+ * Manifest sizes: a glob over the components of a site, not a page weight,
+ * so they do not follow `BENCH_SIZES`.
+ */
+const MANIFEST_SIZES = [20, 100];
+
+/** Undeclared elements around the lazy ones, so a document query has a page to walk. */
+const MANIFEST_PAGE_FILLER = 2000;
+
+describe.each(MANIFEST_SIZES)('register a manifest of %i eager entries', (size) => {
+  const options = samplesFor(size);
+  let manifests: ComponentManifest[] = [];
+  let index = 0;
+
+  // Registration, then every import and mount it triggers. A manifest is
+  // registered once per page, so each iteration registers fresh names over
+  // markup which already declares them.
+  bench(
+    'register and settle',
+    async () => {
+      registerManifest(manifests[index]);
+      index += 1;
+      await whenDOMSettled();
+    },
+    {
+      ...options,
+      async setup() {
+        await clearDocument();
+        const pages = Array.from({ length: options.iterations + 1 }, () => lazyPage(size));
+        manifests = pages.map((page) => page.manifest);
+        document.body.append(
+          ...buildPool(scenarios.control(MANIFEST_PAGE_FILLER), 1),
+          ...pages.flatMap((page) => buildPool(page.html, 1)),
+        );
+        await whenDOMSettled();
+        index = 0;
+      },
+      teardown() {
+        document.body.replaceChildren();
+        manifests = [];
       },
     },
   );

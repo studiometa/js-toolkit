@@ -306,7 +306,7 @@ export function component(config: BaseConfig) {
           );
         }
       }
-      registerComponent(this);
+      void registerComponent(this);
     });
   };
 }

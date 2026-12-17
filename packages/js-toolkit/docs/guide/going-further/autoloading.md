@@ -20,7 +20,7 @@ An entry is either the importer itself, or an object with `load` and an optional
 
 - **One name, one entry**, across eager classes and manifests alike. A token an eager class or an earlier manifest owns gives a `manifest.duplicate-token` warning and is ignored.
 - **No dependency and no bundler knowledge.** The value is a function that returns a promise. `import.meta.glob`, `import.meta.webpackContext` and a generated manifest all produce that shape.
-- **The registry stays the only constructor.** The import ends in `registerComponent(ComponentClass)`.
+- **The registry stays the only constructor.** The import ends in `registerComponent(ComponentClass)`, in a background task of its own.
 - **One import per name, one failure report per name.** A failure emits one `component.load-failed` diagnostic and is never retried.
 - **A class whose `config.name` differs from its token** gives a `registry.lazy-name-mismatch` warning.
 - The class is resolved out of the imported module for you, so a hand-written entry is `Slider: () => import('./Slider.js')` with nothing to unwrap.
@@ -41,12 +41,15 @@ There is **no `data-load`** and no compatibility shim for it. A page that used `
 
 One scheduling algorithm covers both halves. A name resolves to one source, and one controller holds the current decision of the element/component pair. The arrival of the class is a _change of source_, so the pass that replaces a controller turns a spent import trigger into a mount:
 
+- an **eager** trigger mounts in the background lane, one task per element, like any eager component — never in the continuation of the import, so modules that resolve together do not mount in one long task;
 - a **one-shot** trigger (`visible`, `idle`, `interaction`) mounts on the import that proved its condition;
 - a **reversible** one (`in-view`, `media:`) is observed again.
 
 An unloaded declaration is invisible to `$query()`, `$closest()`, `$watchChildren()` and `getInstances()`, because nothing is constructed at discovery.
 
 `whenDOMSettled()` covers an **eager** lazy component: the import promise joins the lifecycle-work set only for the eager trigger, so [`swap()`](/api/dom/swap.html) waits for download, registration and mount — and still never waits on a viewport, an idle callback, an interaction or a media query.
+
+The promise `registerManifest()` returns does the same for the call's own entries: `await registerManifest(manifest)` resolves once its eager entries are imported, registered and mounted, never waits for a conditional one, and never rejects — a failed import is reported, and the promise resolves. See [the returned promise](/api/registry/registerManifest.html#the-returned-promise).
 
 ## Generating a manifest from a glob
 
