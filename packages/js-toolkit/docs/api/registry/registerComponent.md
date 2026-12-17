@@ -1,10 +1,10 @@
 # registerComponent
 
 ```ts
-registerComponent(ComponentClass: BaseConstructor): void
+registerComponent(ComponentClass: BaseConstructor): Promise<void>
 ```
 
-Registers a component and its merged family. The elements that declare it are found and reconciled afterwards, in the background lane: await [`whenDOMSettled()`](/api/dom/whenDOMSettled.html) when code needs them in place.
+Registers a component and its merged family. The elements that declare it are found and reconciled afterwards, in the background lane: await the returned promise when code needs them in place.
 
 ## Usage
 
@@ -25,7 +25,9 @@ registerComponent(Slider);
 
 **Return value**
 
-- `void`. It is a registration, not an instantiation: the elements that match get their instances through the ordinary pipeline, and there is no list of instances to hand back. Use [`getInstances()`](./getInstances.html) if you need them.
+- `Promise<void>`, which resolves when the work this call started has ended: the document query, the reconciliation of each element it found, and the eager mounts that started. It never rejects. It is a registration, not an instantiation: the elements that match get their instances through the ordinary pipeline, and there is no list of instances to hand back. Use [`getInstances()`](./getInstances.html) if you need them.
+
+Most calls do not wait, and need not: the components mount on their own. A project that lints with `no-floating-promises` marks such a call with `void registerComponent(Slider)`.
 
 ## The page is reconciled after the call returns
 
@@ -34,15 +36,32 @@ The name is in the registry when the call returns; the elements that declare it 
 - An element removed before its turn is skipped.
 - An element inserted or changed meanwhile is reconciled once, from its final declaration.
 - Registrations made before the queued query runs join it, so a module that calls `registerComponent()` once per class still queries the document once.
-- [`whenDOMSettled()`](/api/dom/whenDOMSettled.html) waits for the query and every reconciliation, and for the eager mounts they start.
+- The returned promise waits for the query and every reconciliation, and for the eager mounts they start.
 
 ```js
-import { getInstances, registerComponent, whenDOMSettled } from '@studiometa/js-toolkit';
+import { getInstances, registerComponent } from '@studiometa/js-toolkit';
 
-registerComponent(Slider);
-await whenDOMSettled();
+await registerComponent(Slider);
 getInstances('Slider'); // every eager Slider of the page, mounted
 ```
+
+## What the returned promise waits for
+
+The promise covers **this call's own work**, nothing more:
+
+- the query of the document and the reconciliation of each element it found — an element removed before its turn is skipped, and the promise still resolves;
+- the **eager** mounts of the names this call registered, its family included;
+- for an eager lazy child of the family, the import, the registration of the module and the mount. See [`registerManifest()`](./registerManifest.html#the-returned-promise).
+
+It does **not** wait for:
+
+- a conditional strategy — `visible`, `in-view`, `idle`, `interaction`, `interaction:page`, `media:`, set by the class or by `data-mount`. The strategy is set up, and the promise resolves without it, so it resolves even if the condition never holds;
+- the work of another registration call, nor elements inserted after the call: the mutation observer handles those, and [`whenDOMSettled()`](/api/dom/whenDOMSettled.html) waits for them;
+- the promises returned by `mounted()`.
+
+A call that adds nothing new — a class already registered — resolves at once. A call made before the queued query runs joins it, and its promise resolves when the reconciliations of that query have ended; it never waits for the pairs of a name another call registered.
+
+**It never rejects.** A component whose mount throws is reported as before, with a `component.mount-failed` diagnostic, and the promise resolves. [`resetRegistry()`](/api/test/) resolves the promises still pending.
 
 ## It registers the family too
 

@@ -87,6 +87,10 @@ interface PairController {
   dispose(): void;
   /** DOM settlement waits for an eager mount or import, never for a condition. */
   eager: boolean;
+  /** The registration calls waiting for this pair's eager work. */
+  trackers: ReadonlySet<RegistrationTracker>;
+  /** The eager mount or import trigger the strategy posted. */
+  work?: Promise<unknown>;
   source: ComponentSource;
   state: PairState;
   strategy: string;
@@ -133,7 +137,8 @@ function registerFamily(ComponentClass: BaseConstructor): void {
   const { name, components } = resolveConfig(ComponentClass);
   for (const [childName, Child] of Object.entries(components ?? {})) {
     if (isBaseConstructor(Child)) {
-      registerComponent(Child);
+      // Joins the open batch: the outer call's promise covers it.
+      void registerComponent(Child);
     } else if (typeof Child === 'function' && !isClassLike(Child)) {
       registerLazyChild(childName, Child);
     } else {
@@ -229,7 +234,9 @@ if (!registryState.isReplacementListenerAttached) {
 /**
  * Register a component and its merged family, then queue the scan of the
  * elements declaring them in the background lane: the call returns before any
- * element is reconciled, and `whenDOMSettled()` waits for them.
+ * element is reconciled. The promise resolves once this call's own work has
+ * ended — the scan, each reconciliation and the eager mounts and imports of
+ * its names — and never rejects. Conditional strategies are not awaited.
  *
  * The name comes from the merged config, like the instance's `$id` and the
  * `INSTANCES` map key it publishes itself under: a subclass which extends a
@@ -237,8 +244,8 @@ if (!registryState.isReplacementListenerAttached) {
  * under `undefined` instead of colliding with the name it inherited.
  * @link https://js-toolkit-v4.studiometa.dev/api/registry/registerComponent.html
  */
-export function registerComponent(ComponentClass: BaseConstructor): void {
-  batchScans(() => addComponent(ComponentClass));
+export function registerComponent(ComponentClass: BaseConstructor): Promise<void> {
+  return batchScans(() => addComponent(ComponentClass));
 }
 
 /** Register a class and its family; the names it adds are scanned by the caller's batch. */
@@ -266,9 +273,12 @@ function addComponent(ComponentClass: BaseConstructor): void {
   scanName(name);
 }
 
-/** @link https://js-toolkit-v4.studiometa.dev/api/registry/registerComponents.html */
-export function registerComponents(...classes: BaseConstructor[]): void {
-  batchScans(() => {
+/**
+ * Register several classes in one call, scanned once. Resolves like `registerComponent()`.
+ * @link https://js-toolkit-v4.studiometa.dev/api/registry/registerComponents.html
+ */
+export function registerComponents(...classes: BaseConstructor[]): Promise<void> {
+  return batchScans(() => {
     for (const ComponentClass of classes) {
       addComponent(ComponentClass);
     }
@@ -277,10 +287,11 @@ export function registerComponents(...classes: BaseConstructor[]): void {
 
 /**
  * Register lazy component entries. Element `data-mount` overrides the entry strategy; unloaded components have no instance.
+ * The promise resolves once the eager entries this call found are imported, registered and mounted; it never rejects.
  * @link https://js-toolkit-v4.studiometa.dev/api/registry/registerManifest.html
  */
-export function registerManifest(entries: ComponentManifest): void {
-  batchScans(() => addManifestEntries(entries));
+export function registerManifest(entries: ComponentManifest): Promise<void> {
+  return batchScans(() => addManifestEntries(entries));
 }
 
 function addManifestEntries(entries: ComponentManifest): void {
@@ -360,6 +371,8 @@ export function resetRegistry(): void {
   registryState.unwatchBreakpoints?.();
   registryState.unwatchBreakpoints = null;
   cancelQueuedScans();
+  importTrackers.clear();
+  settleAllTrackers();
 }
 
 /** Import and register a lazy entry once per name. Failed imports are not retried. */
@@ -390,11 +403,15 @@ function importComponent(name: string, target?: Element): Promise<void> {
       // `whenDOMSettled()` waits for a module that has landed, whatever the
       // strategy that imported it.
       const task = defaultScheduler.background(() => {
-        try {
-          registerImported(name, entry, module, target);
-        } catch (error) {
-          reportFailure(error);
-        }
+        const trackers = importTrackers.get(name) ?? NO_TRACKERS;
+        importTrackers.delete(name);
+        withTrackers(trackers, () => {
+          try {
+            registerImported(name, entry, module, target);
+          } catch (error) {
+            reportFailure(error);
+          }
+        });
       });
       trackDOMLifecycleWork(task.promise);
       return task.promise;
@@ -426,7 +443,9 @@ function registerImported(
     );
   }
   manifest.delete(name);
-  registerComponent(ComponentClass);
+  // Runs with the trackers of the calls waiting for this import in context,
+  // so their promises cover the class's scan and mounts too.
+  void registerComponent(ComponentClass);
 }
 
 /** Resolve a component class from a direct value, named export, or default export. */
@@ -540,10 +559,16 @@ function importPair(el: HTMLElement, name: string, controller: PairController): 
     return;
   }
   controller.state = 'spent';
+  if (controller.eager) {
+    // Before the import starts, so its registration task finds them.
+    for (const tracker of controller.trackers) {
+      addImportTracker(name, tracker);
+    }
+  }
   const work = importComponent(name, el);
   if (controller.eager) {
     // DOM settlement tracks eager imports only; conditional triggers can remain pending.
-    trackDOMLifecycleWork(work);
+    trackWork(work, controller.trackers);
   }
 }
 
@@ -557,6 +582,34 @@ function hooksFor(el: HTMLElement, name: string, controller: PairController): Mo
     };
   }
   return { mount: () => importPair(el, name, controller), unmount() {} };
+}
+
+/**
+ * Let the calls in context wait for a pair scheduled before they reached it:
+ * the mutation processor reconciles an element inserted just before a call,
+ * so the call's own scan finds its eager pair already scheduled.
+ */
+function joinPair(controller: PairController, name: string): void {
+  if (!controller.eager || controller.state === 'disposed') {
+    return;
+  }
+  for (const tracker of trackersOwning(name)) {
+    if (controller.trackers.has(tracker)) {
+      continue;
+    }
+    if (controller.trackers === NO_TRACKERS) {
+      controller.trackers = new Set();
+    }
+    (controller.trackers as Set<RegistrationTracker>).add(tracker);
+    const pendingImport = controller.state === 'spent' ? imports.get(name) : undefined;
+    if (pendingImport) {
+      // The trigger fired: wait for the import and the registration it ends with.
+      addImportTracker(name, tracker);
+      tracker.add(pendingImport);
+    } else if (controller.work) {
+      tracker.add(controller.work);
+    }
+  }
 }
 
 function disposeController(el: Element, name: string): void {
@@ -592,6 +645,7 @@ function schedule(el: HTMLElement, name: string): void {
   let pairs = controllers.get(el);
   const previous = pairs?.get(name);
   if (previous?.strategy === strategy && previous.source === source) {
+    joinPair(previous, name);
     return;
   }
   // Read before teardown, which marks the controller disposed: a spent
@@ -611,6 +665,7 @@ function schedule(el: HTMLElement, name: string): void {
   const controller: PairController = {
     dispose() {},
     eager,
+    trackers: eager ? trackersOwning(name) : NO_TRACKERS,
     source,
     state: 'live',
     strategy,
@@ -626,7 +681,8 @@ function schedule(el: HTMLElement, name: string): void {
       { component: name, target: el },
     );
   }
-  trackDOMLifecycleWork(applied.eagerWork);
+  controller.work = applied.eagerWork;
+  trackWork(applied.eagerWork, controller.trackers);
 
   // The class this pair just received is here because its own trigger fired.
   // A one-shot condition cannot fire twice, so waiting for it again would
@@ -697,6 +753,148 @@ function scan(root: Node): void {
 }
 
 /**
+ * What one registration call waits for, and the promise it returns.
+ *
+ * Every piece of background work a call starts is added to its tracker when it
+ * is created: the document scan, each element's reconciliation, each eager
+ * mount, each eager import and the registration task of the module it lands.
+ * The promise resolves when the count drops to zero. Work is attached through
+ * the trackers in context — `activeTrackers` while a call registers, a scan
+ * or reconciliation runs, or a lazy module registers — so nothing needs a
+ * second scheduler: these are the same task handles `whenDOMSettled()`
+ * waits for.
+ *
+ * A call only waits for the pairs of its own names (`names`, which grows
+ * with the family and the lazy modules it registers). An element reconciled
+ * for two calls at once schedules each pair on behalf of the call that owns
+ * its name, so one call's import cannot hold another call's promise. A
+ * conditional strategy is set up and never added: its pair has no trackers.
+ * Work never rejects a tracker — a failure is counted as done.
+ */
+interface RegistrationTracker {
+  names: Set<string>;
+  promise: Promise<void>;
+  add(work: Promise<unknown>): void;
+  /** Drop the hold the call itself keeps while it registers. */
+  release(): void;
+  /** Resolve now, for `resetRegistry()`. */
+  settle(): void;
+}
+
+const NO_TRACKERS: ReadonlySet<RegistrationTracker> = new Set();
+
+/** The trackers not resolved yet, so `resetRegistry()` can resolve them. */
+const liveTrackers = new Set<RegistrationTracker>();
+
+/** The calls the work being created right now belongs to. */
+let activeTrackers: ReadonlySet<RegistrationTracker> = NO_TRACKERS;
+
+/** The calls waiting for a lazy module, read by its registration task. */
+const importTrackers = new Map<string, Set<RegistrationTracker>>();
+
+/** The tracker of the open batch, returned to a nested call. */
+let batchTracker: RegistrationTracker | null = null;
+
+function createTracker(): RegistrationTracker {
+  // The call itself holds one count until it returns, so work it adds and
+  // finishes synchronously cannot resolve it early.
+  let pending = 1;
+  let resolve = () => {};
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  const finish = () => {
+    pending -= 1;
+    if (pending === 0) {
+      tracker.settle();
+    }
+  };
+  const tracker: RegistrationTracker = {
+    names: new Set(),
+    promise,
+    add(work) {
+      if (!liveTrackers.has(tracker)) {
+        return;
+      }
+      pending += 1;
+      void work.then(finish, finish);
+    },
+    release: finish,
+    settle() {
+      if (liveTrackers.delete(tracker)) {
+        resolve();
+      }
+    },
+  };
+  liveTrackers.add(tracker);
+  return tracker;
+}
+
+/** A call waiting for a lazy module, read when the module registers. */
+function addImportTracker(name: string, tracker: RegistrationTracker): void {
+  let waiting = importTrackers.get(name);
+  if (!waiting) {
+    waiting = new Set();
+    importTrackers.set(name, waiting);
+  }
+  waiting.add(tracker);
+}
+
+function settleAllTrackers(): void {
+  // Deleting the entry being visited does not disturb `Set` iteration.
+  for (const tracker of liveTrackers) {
+    tracker.settle();
+  }
+}
+
+/** Run with the given calls in context, so the work created is theirs too. */
+function withTrackers<T>(trackers: ReadonlySet<RegistrationTracker>, run: () => T): T {
+  const previous = activeTrackers;
+  activeTrackers = trackers;
+  try {
+    return run();
+  } finally {
+    activeTrackers = previous;
+  }
+}
+
+/** Track background work for DOM settlement and for the calls given. */
+function trackWork(
+  work: Promise<unknown> | undefined,
+  trackers: ReadonlySet<RegistrationTracker>,
+): void {
+  if (!work) {
+    return;
+  }
+  trackDOMLifecycleWork(work);
+  for (const tracker of trackers) {
+    tracker.add(work);
+  }
+}
+
+/** Add the calls in context to queued work they join. */
+function joinTrackers(trackers: Set<RegistrationTracker>, work: Promise<unknown>): void {
+  for (const tracker of activeTrackers) {
+    if (!trackers.has(tracker)) {
+      trackers.add(tracker);
+      tracker.add(work);
+    }
+  }
+}
+
+/** The calls in context which registered a name: they wait for its pairs. */
+function trackersOwning(name: string): ReadonlySet<RegistrationTracker> {
+  let owners: Set<RegistrationTracker> | null = null;
+  for (const tracker of activeTrackers) {
+    if (tracker.names.has(name)) {
+      owners ??= new Set();
+      owners.add(tracker);
+    }
+  }
+  return owners ?? NO_TRACKERS;
+}
+
+/**
  * The names a registration call has added and not queued for a scan yet, or
  * `null` outside a call. Module-local rather than shared runtime state: a
  * batch opens and closes within one synchronous call.
@@ -714,28 +912,42 @@ let pendingNames: Set<string> | null = null;
  * often the evaluation of the app module — was one long task. The scan runs
  * in the background lane, and each element it finds is reconciled in a task
  * of its own, so the scheduler's 5 ms slices cut the work wherever it is
- * long. `whenDOMSettled()` waits for all of it. A nested call, such as
+ * long. `whenDOMSettled()` waits for all of it, and the promise returned
+ * here for the part this call started. A nested call, such as
  * `registerComponent()` inside a family, joins the batch that is already
- * open.
+ * open and returns its promise.
  */
-function batchScans(register: () => void): void {
+function batchScans(register: () => void): Promise<void> {
   if (pendingNames) {
     register();
-    return;
+    return batchTracker?.promise ?? Promise.resolve();
   }
+  const tracker = createTracker();
   const names = new Set<string>();
   pendingNames = names;
+  batchTracker = tracker;
   try {
-    register();
+    withTrackers(new Set([...activeTrackers, tracker]), () => {
+      try {
+        register();
+      } finally {
+        pendingNames = null;
+        batchTracker = null;
+        // Names added before a failure are still scanned, as they were one by one.
+        queueScan(names);
+      }
+    });
   } finally {
-    pendingNames = null;
-    // Names added before a failure are still scanned, as they were one by one.
-    queueScan(names);
+    tracker.release();
   }
+  return tracker.promise;
 }
 
 /** Queue a newly registered name for the scan of the open batch. */
 function scanName(name: string): void {
+  for (const tracker of activeTrackers) {
+    tracker.names.add(name);
+  }
   if (pendingNames) {
     pendingNames.add(name);
   } else {
@@ -744,42 +956,47 @@ function scanName(name: string): void {
 }
 
 /**
- * The names waiting for the queued document scan, and that scan. Calls made
- * before it runs — one `registerComponent()` per class at the top of an app
- * module — join it, so they cost one query between them. Module-local: two
- * copies of the package scan for their own calls, and reconciling an element
- * twice changes nothing the second time.
+ * The queued document scan: the names waiting for it, the calls waiting for
+ * it and its task. Calls made before it runs — one `registerComponent()` per
+ * class at the top of an app module — join it, so they cost one query between
+ * them. Module-local: two copies of the package scan for their own calls, and
+ * reconciling an element twice changes nothing the second time.
  */
-let queuedNames: Set<string> | null = null;
-let queuedScanTask: ScheduledTask<void> | null = null;
+interface QueuedWork {
+  task: ScheduledTask<void>;
+  trackers: Set<RegistrationTracker>;
+}
+let queuedScan: (QueuedWork & { names: Set<string> }) | null = null;
 
 /** The elements queued for reconciliation, each with its own background task. */
-const queuedElements = new Map<HTMLElement, ScheduledTask<void>>();
+const queuedElements = new Map<HTMLElement, QueuedWork>();
 
 /** Scan the document for newly registered names in the background lane. */
 function queueScan(names: ReadonlySet<string>): void {
   if (names.size === 0) {
     return;
   }
-  if (queuedNames) {
+  if (queuedScan) {
     for (const name of names) {
-      queuedNames.add(name);
+      queuedScan.names.add(name);
     }
+    joinTrackers(queuedScan.trackers, queuedScan.task.promise);
     return;
   }
   const scanned = new Set(names);
-  queuedNames = scanned;
+  const trackers = new Set(activeTrackers);
   const task = defaultScheduler.background(() => {
-    queuedNames = null;
-    queuedScanTask = null;
-    for (const el of matchingElements(document.documentElement, scanned)) {
-      queueReconciliation(el);
-    }
+    queuedScan = null;
+    withTrackers(trackers, () => {
+      for (const el of matchingElements(document.documentElement, scanned)) {
+        queueReconciliation(el);
+      }
+    });
   });
-  queuedScanTask = task;
+  queuedScan = { names: scanned, task, trackers };
   // Each reconciliation joins the lifecycle work while this task still runs,
   // so `whenDOMSettled()` waits for every one of them.
-  trackDOMLifecycleWork(task.promise);
+  trackWork(task.promise, trackers);
 }
 
 /**
@@ -793,25 +1010,27 @@ function queueScan(names: ReadonlySet<string>): void {
  * scheduled nor mounted twice.
  */
 function queueReconciliation(el: HTMLElement): void {
-  if (queuedElements.has(el)) {
+  const queued = queuedElements.get(el);
+  if (queued) {
+    joinTrackers(queued.trackers, queued.task.promise);
     return;
   }
+  const trackers = new Set(activeTrackers);
   const task = defaultScheduler.background(() => {
     queuedElements.delete(el);
     if (el.isConnected) {
-      reconcileElement(el);
+      withTrackers(trackers, () => reconcileElement(el));
     }
   });
-  queuedElements.set(el, task);
-  trackDOMLifecycleWork(task.promise);
+  queuedElements.set(el, { task, trackers });
+  trackWork(task.promise, trackers);
 }
 
 /** Drop every queued scan and reconciliation, for `resetRegistry()`. */
 function cancelQueuedScans(): void {
-  queuedScanTask?.cancel();
-  queuedScanTask = null;
-  queuedNames = null;
-  for (const task of queuedElements.values()) {
+  queuedScan?.task.cancel();
+  queuedScan = null;
+  for (const { task } of queuedElements.values()) {
     task.cancel();
   }
   queuedElements.clear();

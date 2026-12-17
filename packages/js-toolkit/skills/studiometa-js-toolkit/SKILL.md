@@ -40,6 +40,8 @@ class Counter extends Base {
 registerComponent(Counter);
 ```
 
+The registration calls return a promise that resolves once their eager components are mounted, and never rejects. A page does not need to wait for it: write `void registerComponent(Counter)` where `no-floating-promises` applies, and `await registerManifest(manifest)` only when the code that follows needs the instances.
+
 ```html
 <button data-component="Counter" data-option-step="5">
   Clicked

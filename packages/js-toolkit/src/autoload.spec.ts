@@ -1,10 +1,15 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { Base, type BaseConfig, type BaseConstructor } from './Base.js';
 import { DIAGNOSTICS, type ToolkitDiagnosticDetail } from './diagnostic-contract.js';
 import { whenDOMSettled } from './dom-mutations.js';
 import { EVENTS } from './events.js';
 import { getInstance, getInstances } from './instances.js';
-import { registerComponent, registerComponents, registerManifest } from './registry.js';
+import {
+  registerComponent,
+  registerComponents,
+  registerManifest,
+  resetRegistry,
+} from './registry.js';
 import { defaultScheduler } from './scheduler.js';
 import { captureDiagnostics, resetDom, settle, waitFor } from './test/index.js';
 
@@ -1175,5 +1180,270 @@ describe('the family a subclass inherits', () => {
     expect(child.importCount()).toBe(1);
     expect(getInstance(el, child.name)?.$isMounted).toBe(true);
     log.stop();
+  });
+});
+
+/** The state of a promise once the microtasks queued so far have run. */
+async function promiseState(
+  promise: Promise<unknown>,
+): Promise<'pending' | 'resolved' | 'rejected'> {
+  let state: 'pending' | 'resolved' | 'rejected' = 'pending';
+  promise.then(
+    () => {
+      state = 'resolved';
+    },
+    () => {
+      state = 'rejected';
+    },
+  );
+  await drainMicrotasks();
+  return state;
+}
+
+/**
+ * The promise a registration call returns resolves when the work that call
+ * started has ended: the document query, the reconciliation of each element it
+ * found and every eager mount it scheduled, eager lazy imports included. A
+ * conditional strategy is only set up. It never rejects.
+ */
+describe('the promise a registration call returns', () => {
+  it('is typed as a promise of nothing for the three calls', () => {
+    expectTypeOf(registerComponent).returns.toEqualTypeOf<Promise<void>>();
+    expectTypeOf(registerComponents).returns.toEqualTypeOf<Promise<void>>();
+    expectTypeOf(registerManifest).returns.toEqualTypeOf<Promise<void>>();
+  });
+
+  it('resolves once the eager lazy entries of a manifest are imported and mounted', async () => {
+    const first = defineLazy();
+    const second = defineLazy();
+    const firstEl = render(first.name);
+    const secondEl = render(second.name);
+
+    await registerManifest({ [first.name]: first.load, [second.name]: second.load });
+
+    expect(getInstance(firstEl, first.name)?.$isMounted).toBe(true);
+    expect(getInstance(secondEl, second.name)?.$isMounted).toBe(true);
+  });
+
+  it('resolves once the eager classes of registerComponents() are mounted', async () => {
+    const first = defineProbe();
+    const second = defineProbe();
+    const firstEl = render(first.name);
+    const secondEl = render(second.name);
+
+    await registerComponents(first.Probe, second.Probe);
+
+    expect(getInstance(firstEl, first.name)?.$isMounted).toBe(true);
+    expect(getInstance(secondEl, second.name)?.$isMounted).toBe(true);
+  });
+
+  it('covers the family a class registers', async () => {
+    const child = defineProbe();
+    const lazyChild = defineLazy();
+    const { name, Parent } = defineParent({
+      [child.name]: child.Probe,
+      [lazyChild.name]: lazyChild.load,
+    });
+    const parentEl = render(name);
+    const childEl = render(child.name);
+    const lazyEl = render(lazyChild.name);
+
+    await registerComponent(Parent);
+
+    expect(getInstance(parentEl, name)?.$isMounted).toBe(true);
+    expect(getInstance(childEl, child.name)?.$isMounted).toBe(true);
+    expect(getInstance(lazyEl, lazyChild.name)?.$isMounted).toBe(true);
+  });
+
+  it('does not wait for a conditional strategy that never fires', async () => {
+    const visible = defineLazy();
+    const interaction = defineProbe();
+    const visibleEl = render(visible.name, { 'data-mount': 'visible' }, OFFSCREEN);
+    const interactionEl = render(interaction.name, { 'data-mount': 'interaction' }, OFFSCREEN);
+
+    await Promise.all([
+      registerManifest({ [visible.name]: visible.load }),
+      registerComponent(interaction.Probe),
+    ]);
+
+    expect(visible.importCount()).toBe(0);
+    expect(getInstance(visibleEl, visible.name)).toBeUndefined();
+    expect(getInstance(interactionEl, interaction.name)).toBeUndefined();
+  });
+
+  it('resolves, and does not reject, when an import fails', async () => {
+    counter += 1;
+    const name = `Broken${counter}`;
+    const el = render(name);
+    const log = captureDiagnostics();
+
+    const registered = registerManifest({
+      [name]: async () => {
+        throw new Error('chunk 404');
+      },
+    });
+    const outcome = await registered.then(
+      () => 'resolved',
+      () => 'rejected',
+    );
+    log.stop();
+
+    expect(outcome).toBe('resolved');
+    expect(log.entries).toHaveLength(1);
+    expect(log.entries[0]).toMatchObject({
+      code: DIAGNOSTICS.component.loadFailed,
+      component: name,
+    });
+    expect(getInstance(el, name)).toBeUndefined();
+  });
+
+  it('resolves when a module resolves to no component class', async () => {
+    counter += 1;
+    const name = `Empty${counter}`;
+    render(name);
+    const log = captureDiagnostics();
+
+    await registerManifest({ [name]: async () => ({ notAClass: 42 }) });
+    log.stop();
+
+    expect(log.entries).toHaveLength(1);
+    expect(log.entries[0]).toMatchObject({ code: DIAGNOSTICS.component.loadFailed });
+  });
+
+  it('resolves when a mount throws, and reports the failure as before', async () => {
+    const { name, Probe } = defineProbe(() => {
+      throw new Error('broken mount');
+    });
+    render(name);
+    const log = captureDiagnostics();
+
+    const outcome = await registerComponent(Probe).then(
+      () => 'resolved',
+      () => 'rejected',
+    );
+    log.stop();
+
+    expect(outcome).toBe('resolved');
+    expect(log.entries.length).toBeGreaterThan(0);
+  });
+
+  it('does not wait for the never-settling import of another call', async () => {
+    const own = defineLazy();
+    const other = defineLazy();
+    const { gate, release } = defineGate();
+    const ownEl = render(own.name);
+    render(other.name);
+
+    // Called back to back, both calls join the same queued document scan.
+    const registered = registerManifest({ [own.name]: own.load });
+    const stuck = registerManifest({
+      [other.name]: async () => {
+        await gate;
+        return other.Lazy;
+      },
+    });
+
+    await registered;
+
+    expect(getInstance(ownEl, own.name)?.$isMounted).toBe(true);
+    expect(await promiseState(stuck)).toBe('pending');
+
+    release();
+    await stuck;
+  });
+
+  it('does not wait for elements inserted after the call', async () => {
+    const { gate, release } = defineGate();
+    const lazy = defineLazy();
+    const { name, Probe } = defineProbe();
+    const el = render(name);
+
+    const registered = registerComponents(Probe);
+    await registerManifest({
+      [lazy.name]: async () => {
+        await gate;
+        return lazy.Lazy;
+      },
+    });
+    // An eager lazy element inserted later is the mutation observer's work.
+    render(lazy.name);
+    await registered;
+
+    expect(getInstance(el, name)?.$isMounted).toBe(true);
+    release();
+    await whenDOMSettled();
+  });
+
+  // The import is the caller's own `load()`: the call waits for it, as
+  // `whenDOMSettled()` does, and resolves once it settles either way.
+  it('stays pending while its own eager import has not settled', async () => {
+    const lazy = defineLazy();
+    const { gate, release } = defineGate();
+    const el = render(lazy.name);
+
+    const registered = registerManifest({
+      [lazy.name]: async () => {
+        await gate;
+        return lazy.Lazy;
+      },
+    });
+    await quiet();
+
+    expect(await promiseState(registered)).toBe('pending');
+
+    release();
+    await registered;
+
+    expect(getInstance(el, lazy.name)?.$isMounted).toBe(true);
+  });
+
+  it('resolves when an element is removed before its turn', async () => {
+    const mounted = vi.fn();
+    const { name, Probe } = defineProbe(mounted);
+    const lazy = defineLazy();
+    const el = render(name);
+    const lazyEl = render(lazy.name);
+
+    const registered = Promise.all([
+      registerComponent(Probe),
+      registerManifest({ [lazy.name]: lazy.load }),
+    ]);
+    el.remove();
+    lazyEl.remove();
+    await registered;
+
+    expect(mounted).not.toHaveBeenCalled();
+    expect(lazy.importCount()).toBe(0);
+  });
+
+  it('resolves at once for a call that adds nothing new', async () => {
+    const { name, Probe } = defineProbe();
+    render(name);
+    await registerComponent(Probe);
+
+    expect(await promiseState(registerComponent(Probe))).toBe('resolved');
+    expect(await promiseState(registerComponents())).toBe('resolved');
+    expect(await promiseState(registerManifest({}))).toBe('resolved');
+  });
+
+  it('is resolved by resetRegistry() while its work is pending', async () => {
+    const lazy = defineLazy();
+    const { gate, release } = defineGate();
+    render(lazy.name);
+
+    const registered = registerManifest({
+      [lazy.name]: async () => {
+        await gate;
+        return lazy.Lazy;
+      },
+    });
+    await quiet();
+    expect(await promiseState(registered)).toBe('pending');
+
+    resetRegistry();
+
+    expect(await promiseState(registered)).toBe('resolved');
+    release();
+    await whenDOMSettled();
   });
 });

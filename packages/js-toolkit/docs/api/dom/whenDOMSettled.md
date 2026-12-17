@@ -32,6 +32,15 @@ An **eager lazy** component is covered: the import promise joins the lifecycle-w
 
 Breakpoint work runs through the background lane, so a crossing's teardown, import and mount work is covered as well.
 
+## A registration's own promise
+
+The three registration calls return a promise that waits for the part of this work **the call started**: its document query, the reconciliation of the elements it found, and their eager mounts and eager imports. `whenDOMSettled()` waits for everything pending in the document, whoever started it — other registrations, mutations, breakpoint crossings. After `await registerManifest(...)`, the call's eager components are mounted; after `await whenDOMSettled()`, every eager component of the page is.
+
+```js
+await registerManifest(manifest); // this manifest's eager components
+await whenDOMSettled(); // and everything else pending in the document
+```
+
 ## What it does not wait for
 
 - **visibility, interaction, idle or media conditions.** A component with `data-mount="visible"` has not mounted when this resolves, and that is the point: waiting on a viewport would mean never resolving on a page that is not scrolled.

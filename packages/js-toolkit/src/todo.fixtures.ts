@@ -80,7 +80,7 @@ export class TodoList extends Base {
   }
 }
 
-registerComponent(TodoList);
+void registerComponent(TodoList);
 
 export function renderTodoList({ items = ['one', 'two'] }: { items?: string[] } = {}): HTMLElement {
   const root = document.createElement('div');

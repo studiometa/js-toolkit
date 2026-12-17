@@ -49,6 +49,8 @@ An unloaded declaration is invisible to `$query()`, `$closest()`, `$watchChildre
 
 `whenDOMSettled()` covers an **eager** lazy component: the import promise joins the lifecycle-work set only for the eager trigger, so [`swap()`](/api/dom/swap.html) waits for download, registration and mount — and still never waits on a viewport, an idle callback, an interaction or a media query.
 
+The promise `registerManifest()` returns does the same for the call's own entries: `await registerManifest(manifest)` resolves once its eager entries are imported, registered and mounted, never waits for a conditional one, and never rejects — a failed import is reported, and the promise resolves. See [the returned promise](/api/registry/registerManifest.html#the-returned-promise).
+
 ## Generating a manifest from a glob
 
 `defineManifest()` turns a bundler glob into a manifest, deriving each token from the path:

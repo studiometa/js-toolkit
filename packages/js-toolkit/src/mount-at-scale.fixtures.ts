@@ -86,8 +86,8 @@ class ScaleResponsive extends Base<{ $options: { columns: number } }> {
 }
 
 /** Register every at-scale fixture. Idempotent, like `registerComponent()`. */
-export function registerScaleComponents(): void {
-  registerComponents(ScaleFlat, ScaleDepth1, ScaleRealistic, ScaleResponsive);
+export function registerScaleComponents(): Promise<void> {
+  return registerComponents(ScaleFlat, ScaleDepth1, ScaleRealistic, ScaleResponsive);
 }
 
 /** How many `data-component` elements each scenario's markup holds. */

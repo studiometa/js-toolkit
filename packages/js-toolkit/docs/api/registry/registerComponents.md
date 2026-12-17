@@ -1,10 +1,10 @@
 # registerComponents
 
 ```ts
-registerComponents(...classes: BaseConstructor[]): void
+registerComponents(...classes: BaseConstructor[]): Promise<void>
 ```
 
-[`registerComponent()`](./registerComponent.html) for several classes, in order. The document is scanned once for the whole call, after every class and its family are registered, in the background lane: the call returns before any element is reconciled. See [`registerComponent()`](./registerComponent.html#the-page-is-reconciled-after-the-call-returns).
+[`registerComponent()`](./registerComponent.html) for several classes, in order. The document is scanned once for the whole call, after every class and its family are registered, in the background lane: the call returns before any element is reconciled, and the promise it returns resolves when they are. See [`registerComponent()`](./registerComponent.html#the-page-is-reconciled-after-the-call-returns).
 
 ## Usage
 
@@ -33,6 +33,17 @@ This is the whole bootstrap of a page. There is no `createApp()` and no root com
 
 **Return value**
 
-- `void`.
+- `Promise<void>`, which resolves when the work this call started has ended: the query of the document, the reconciliation of each element found and the eager mounts of every class and family member it registered. It never rejects, and it does not wait for conditional strategies. See [what the returned promise waits for](./registerComponent.html#what-the-returned-promise-waits-for).
+
+The bootstrap above does not wait for it. Await it when code that follows needs the instances; mark it `void` for `no-floating-promises`:
+
+```js
+import { getInstances, registerComponents } from '@studiometa/js-toolkit';
+
+await registerComponents(Accordion, Slider);
+getInstances('Slider'); // every eager Slider of the page, mounted
+
+void registerComponents(TodoList); // fire-and-forget
+```
 
 Order matters only for collisions: the first registration of a name wins and the second gives a `registry.conflict` warning.

@@ -1,3 +1,7 @@
+### Added
+
+- `registerComponent()`, `registerComponents()` and `registerManifest()` return a promise that resolves when the call's own work has settled: the document query, the reconciliation of each element found and the eager mounts of the call's names, eager lazy entries included (their import, registration and mount); it does not wait for conditional mount strategies, other registration calls or elements inserted later, and it never rejects — failures are still reported as diagnostics
+
 ### Changed
 
 - `registerComponent()`, `registerComponents()` and `registerManifest()` no longer reconcile the page in the caller's task: they register their names and return, then find the matching elements and reconcile each one in its own background task, so registering many components over a large page no longer blocks the main thread; wait with `whenDOMSettled()` for the instances to exist
