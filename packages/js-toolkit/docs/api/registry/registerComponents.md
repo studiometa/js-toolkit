@@ -4,7 +4,7 @@
 registerComponents(...classes: BaseConstructor[]): void
 ```
 
-[`registerComponent()`](./registerComponent.html) for several classes, in order.
+[`registerComponent()`](./registerComponent.html) for several classes, in order. The document is scanned once for the whole call, after every class and its family are registered.
 
 ## Usage
 

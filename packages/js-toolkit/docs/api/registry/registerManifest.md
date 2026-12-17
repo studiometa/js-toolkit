@@ -53,6 +53,10 @@ The entry's strategy stands in the middle slot for the `config.mountStrategy` of
 
 There is **no `data-load`**: deferring the import and deferring the mount are one decision. See [Autoloading](/guide/going-further/autoloading.html).
 
+## One query for the whole manifest
+
+The call is synchronous: each element that declares one of the new names has its trigger when the call returns. One query of the document finds them all, however many entries the manifest holds, so a manifest built from a glob over every component of a site costs one walk of the page, not one per entry. [`registerComponents()`](./registerComponents.html) does the same for its classes and their families.
+
 ## An eager lazy component mounts in the background lane
 
 When the module of an **eager** entry arrives, its components mount like any eager component: one background task per element, in the scheduler's 5 ms slices. They do not mount in the continuation of the import, so modules that resolve together — preloaded chunks do — do not mount all of their components in one long task. A one-shot condition that already fired (`visible`, `idle`, `interaction`) mounts as soon as the class registers: the import proves it.

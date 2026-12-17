@@ -4,7 +4,7 @@ import { DIAGNOSTICS, type ToolkitDiagnosticDetail } from './diagnostic-contract
 import { whenDOMSettled } from './dom-mutations.js';
 import { EVENTS } from './events.js';
 import { getInstance, getInstances } from './instances.js';
-import { registerComponent, registerManifest } from './registry.js';
+import { registerComponent, registerComponents, registerManifest } from './registry.js';
 import { defaultScheduler } from './scheduler.js';
 import { captureDiagnostics, resetDom, settle, waitFor } from './test/index.js';
 
@@ -539,6 +539,74 @@ describe('an eager lazy component once its module resolves', () => {
 
     expect(getInstance(el, name)?.$isMounted).toBe(true);
     expect(phases).toEqual(['idle']);
+  });
+});
+
+/**
+ * A registration call reconciles every element that declares one of its
+ * names. It finds them with one document query for the whole call, not one
+ * per name: a manifest built from a glob holds every component of a site.
+ */
+describe('registering several names at once', () => {
+  it('queries the document once for a whole manifest', async () => {
+    const lazies = Array.from({ length: 6 }, () => defineLazy());
+    const elements = lazies.map(({ name }) => render(name));
+    // One element declaring two of the names is reconciled for both.
+    const shared = render(`${lazies[0].name} ${lazies[1].name}`);
+    const query = vi.spyOn(document.documentElement, 'querySelectorAll');
+
+    registerManifest(Object.fromEntries(lazies.map(({ name, load }) => [name, load])));
+    const queries = query.mock.calls.length;
+    query.mockRestore();
+
+    expect(queries).toBe(1);
+
+    await whenDOMSettled();
+
+    for (const [index, { name, importCount }] of lazies.entries()) {
+      expect(importCount()).toBe(1);
+      expect(getInstance(elements[index], name)?.$isMounted).toBe(true);
+    }
+    expect(getInstance(shared, lazies[0].name)?.$isMounted).toBe(true);
+    expect(getInstance(shared, lazies[1].name)?.$isMounted).toBe(true);
+  });
+
+  it('queries the document once for several classes and their families', async () => {
+    const lazyChild = defineLazy();
+    counter += 1;
+    const childName = `Child${counter}`;
+
+    class Child extends Base {
+      static config: BaseConfig = { name: childName };
+    }
+
+    const parent = defineParent({ [childName]: Child, [lazyChild.name]: lazyChild.load });
+    counter += 1;
+    const siblingName = `Sibling${counter}`;
+
+    class Sibling extends Base {
+      static config: BaseConfig = { name: siblingName };
+    }
+
+    const parentEl = render(parent.name);
+    const childEl = render(childName);
+    const lazyEl = render(lazyChild.name);
+    const siblingEl = render(siblingName);
+    const query = vi.spyOn(document.documentElement, 'querySelectorAll');
+
+    registerComponents(parent.Parent, Sibling);
+    const queries = query.mock.calls.length;
+    query.mockRestore();
+
+    expect(queries).toBe(1);
+
+    await whenDOMSettled();
+
+    expect(getInstance(parentEl, parent.name)?.$isMounted).toBe(true);
+    expect(getInstance(childEl, childName)?.$isMounted).toBe(true);
+    expect(getInstance(siblingEl, siblingName)?.$isMounted).toBe(true);
+    expect(lazyChild.importCount()).toBe(1);
+    expect(getInstance(lazyEl, lazyChild.name)?.$isMounted).toBe(true);
   });
 });
 
