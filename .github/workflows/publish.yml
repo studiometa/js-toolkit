@@ -132,7 +132,7 @@ jobs:
 
       # Trusted publishing (OIDC): no npm token. A prerelease goes to `next`.
       - name: Publish @studiometa/js-toolkit
-        uses: JS-DevTools/npm-publish@0fd2f4369c5d6bcfcde6091a7c527d810b9b5c3f # v4.1.5
+        uses: JS-DevTools/npm-publish@adb65b3e0d15329b47ad3b279d8b5afd05ef77ad # v4.1.6
         with:
           package: packages/js-toolkit
           access: public
@@ -140,7 +140,7 @@ jobs:
           tag: ${{ needs.release.outputs.dist-tag }}
 
       - name: Publish @studiometa/eslint-plugin-js-toolkit
-        uses: JS-DevTools/npm-publish@0fd2f4369c5d6bcfcde6091a7c527d810b9b5c3f # v4.1.5
+        uses: JS-DevTools/npm-publish@adb65b3e0d15329b47ad3b279d8b5afd05ef77ad # v4.1.6
         with:
           package: packages/eslint-plugin
           access: public
