@@ -37,7 +37,7 @@ With a bundler, prefer the barrel — tree-shaking removes what you do not impor
 
 | Removed                                                             | Because                                                                                                |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `tween`, `animate`                                                  | time-based playback moves to a separate `ui-animation` package                                         |
+| `tween`, `animate`                                                  | time-based playback moves to the separate `@studiometa/ui-motion` and `@studiometa/ui-gsap` packages   |
 | `domScheduler`, `useScheduler`                                      | [one scheduler](/api/scheduler/) is the clock                                                          |
 | `Queue`, `SmartQueue`                                               | the scheduler's lanes replace them                                                                     |
 | the collision helpers                                               | not ported                                                                                             |

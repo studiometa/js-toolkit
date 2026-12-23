@@ -26,20 +26,20 @@ Custom elements were considered as the mount and lifecycle primitive and refused
 
 ## What was removed, and what replaces it
 
-| Removed                                                        | Replacement                                                               |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `$parent`, `$children`, `$root`, `createApp()`                 | `$query()`, `$closest()`, `$watchChildren()`, `registerComponent()`       |
-| `$update()`                                                    | nothing — refs are live                                                   |
-| `config.emits`                                                 | the `$emits` props type, which leaves no runtime trace                    |
-| `withExtraConfig()`                                            | a class, since `$config` merges along the prototype chain                 |
-| `withMountWhenInView` and friends                              | [mount strategies](/guide/going-further/mount-strategies.html)            |
-| `data-load` and `loadStrategy`                                 | one knob: `data-mount`                                                    |
-| `withGroup`                                                    | `provideRootContext()` and `createGroup()`                                |
-| `LoadService`                                                  | nothing — it was not ported                                               |
-| `domScheduler`, `SmartQueue`, the `RafService` loop            | [one scheduler](/guide/going-further/scheduling-work.html)                |
-| `EVENTS.error` and its detail types                            | [one diagnostic protocol](/guide/going-further/handling-diagnostics.html) |
-| `tween` and `animate`                                          | not shipped — a separate `ui-animation` package                           |
-| the `<tk-name>` tag sugar and arbitrary-selector registrations | `data-component` only                                                     |
+| Removed                                                        | Replacement                                                                           |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `$parent`, `$children`, `$root`, `createApp()`                 | `$query()`, `$closest()`, `$watchChildren()`, `registerComponent()`                   |
+| `$update()`                                                    | nothing — refs are live                                                               |
+| `config.emits`                                                 | the `$emits` props type, which leaves no runtime trace                                |
+| `withExtraConfig()`                                            | a class, since `$config` merges along the prototype chain                             |
+| `withMountWhenInView` and friends                              | [mount strategies](/guide/going-further/mount-strategies.html)                        |
+| `data-load` and `loadStrategy`                                 | one knob: `data-mount`                                                                |
+| `withGroup`                                                    | `provideRootContext()` and `createGroup()`                                            |
+| `LoadService`                                                  | nothing — it was not ported                                                           |
+| `domScheduler`, `SmartQueue`, the `RafService` loop            | [one scheduler](/guide/going-further/scheduling-work.html)                            |
+| `EVENTS.error` and its detail types                            | [one diagnostic protocol](/guide/going-further/handling-diagnostics.html)             |
+| `tween` and `animate`                                          | not shipped — the separate `@studiometa/ui-motion` and `@studiometa/ui-gsap` packages |
+| the `<tk-name>` tag sugar and arbitrary-selector registrations | `data-component` only                                                                 |
 
 `config.use` and `config.siblings` are not planned.
 
