@@ -83,6 +83,6 @@ Through the shared runtime, for the same reason the scroll lock counts: **there 
 
 ## `<dialog>` already does some of this
 
-`showModal()` gives the top layer, the backdrop, a focus trap and `Escape`. What it does **not** do is stop the page behind it from scrolling — see [`lockScroll()`](./scroll.html#lockscroll).
+`showModal()` gives the top layer, the backdrop, a focus trap and `Escape`. What it does **not** do is stop the page behind it from scrolling — see [`lockScroll()`](./scroll.html#lockscroll). It also does not know the other open surfaces of the page: [`onEscape()`](./escape.html) gives them one order.
 
 Reach for these three when the surface is not a native `<dialog>`.

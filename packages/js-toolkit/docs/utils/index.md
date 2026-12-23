@@ -27,6 +27,7 @@ With a bundler, prefer the barrel — tree-shaking removes what you do not impor
 | [Transitions](./transitions.html)  | `transition`, `enterTransition`, `leaveTransition`                     |
 | [DOM](./dom.html)                  | `createElement`, `selectorFor`                                         |
 | [Focus](./focus.html)              | `trapFocus`, `untrapFocus`, `saveActiveElement`                        |
+| [Escape](./escape.html)            | `onEscape`                                                             |
 | [Scroll](./scroll.html)            | `scrollTo`, `scrollPosition`, `lockScroll`                             |
 | [History](./history.html)          | `historyPush`, `historyReplace`, `objectToURLSearchParams`             |
 | [Loading](./load.html)             | `loadImage`, `loadScript`, `loadLink`                                  |

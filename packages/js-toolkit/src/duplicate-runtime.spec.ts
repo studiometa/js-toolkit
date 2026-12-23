@@ -112,6 +112,7 @@ interface FixtureMessage {
         afterBoth: string;
       };
     };
+    escape: { closed: string[]; listeners: number; remaining: number };
     context: {
       sameRoot: boolean;
       rootCreates: number;
@@ -312,6 +313,7 @@ describe('duplicated v4 bundles', () => {
       afterX: 'pan-x',
       afterBoth: 'auto',
     });
+    expect(result.escape).toEqual({ closed: ['b', 'b'], listeners: 1, remaining: 0 });
     expect(result.context).toEqual({
       sameRoot: true,
       rootCreates: 1,

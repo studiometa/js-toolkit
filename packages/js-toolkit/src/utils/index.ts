@@ -35,6 +35,7 @@ export {
   easeOutSine,
   type EasingFunction,
 } from './easings.js';
+export { onEscape } from './escape.js';
 export { saveActiveElement, trapFocus, untrapFocus } from './focus.js';
 export {
   historyPush,
