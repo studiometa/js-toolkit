@@ -9,7 +9,7 @@ export type EasingFunction = (progress: number) => number;
 
 /**
  * Mirror an ease-in function into its ease-out counterpart.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#createeaseout
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#createeaseout
  */
 export function createEaseOut(easeIn: EasingFunction): EasingFunction {
   return (progress) => 1 - easeIn(1 - progress);
@@ -17,7 +17,7 @@ export function createEaseOut(easeIn: EasingFunction): EasingFunction {
 
 /**
  * Join an ease-in function with its mirror, each over half the progress.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#createeaseinout
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#createeaseinout
  */
 export function createEaseInOut(easeIn: EasingFunction): EasingFunction {
   return (progress) => {
@@ -28,7 +28,7 @@ export function createEaseInOut(easeIn: EasingFunction): EasingFunction {
 
 /**
  * No easing: the progress is the value.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easelinear
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easelinear
  */
 export function easeLinear(progress: number): number {
   return progress;
@@ -36,7 +36,7 @@ export function easeLinear(progress: number): number {
 
 /**
  * Quadratic ease-in.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeinquad
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeinquad
  */
 export function easeInQuad(progress: number): number {
   return progress ** 2;
@@ -44,18 +44,18 @@ export function easeInQuad(progress: number): number {
 
 /**
  * Quadratic ease-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeoutquad
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeoutquad
  */
 export const easeOutQuad = /* @__PURE__ */ createEaseOut(easeInQuad);
 /**
  * Quadratic ease-in-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeinoutquad
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeinoutquad
  */
 export const easeInOutQuad = /* @__PURE__ */ createEaseInOut(easeInQuad);
 
 /**
  * Cubic ease-in.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeincubic
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeincubic
  */
 export function easeInCubic(progress: number): number {
   return progress ** 3;
@@ -63,18 +63,18 @@ export function easeInCubic(progress: number): number {
 
 /**
  * Cubic ease-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeoutcubic
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeoutcubic
  */
 export const easeOutCubic = /* @__PURE__ */ createEaseOut(easeInCubic);
 /**
  * Cubic ease-in-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeinoutcubic
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeinoutcubic
  */
 export const easeInOutCubic = /* @__PURE__ */ createEaseInOut(easeInCubic);
 
 /**
  * Quartic ease-in.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeinquart
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeinquart
  */
 export function easeInQuart(progress: number): number {
   return progress ** 4;
@@ -82,18 +82,18 @@ export function easeInQuart(progress: number): number {
 
 /**
  * Quartic ease-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeoutquart
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeoutquart
  */
 export const easeOutQuart = /* @__PURE__ */ createEaseOut(easeInQuart);
 /**
  * Quartic ease-in-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeinoutquart
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeinoutquart
  */
 export const easeInOutQuart = /* @__PURE__ */ createEaseInOut(easeInQuart);
 
 /**
  * Quintic ease-in.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeinquint
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeinquint
  */
 export function easeInQuint(progress: number): number {
   return progress ** 5;
@@ -101,18 +101,18 @@ export function easeInQuint(progress: number): number {
 
 /**
  * Quintic ease-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeoutquint
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeoutquint
  */
 export const easeOutQuint = /* @__PURE__ */ createEaseOut(easeInQuint);
 /**
  * Quintic ease-in-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeinoutquint
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeinoutquint
  */
 export const easeInOutQuint = /* @__PURE__ */ createEaseInOut(easeInQuint);
 
 /**
  * Sinusoidal ease-in.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeinsine
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeinsine
  */
 export function easeInSine(progress: number): number {
   // Exact at the end, which the cosine is not.
@@ -121,18 +121,18 @@ export function easeInSine(progress: number): number {
 
 /**
  * Sinusoidal ease-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeoutsine
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeoutsine
  */
 export const easeOutSine = /* @__PURE__ */ createEaseOut(easeInSine);
 /**
  * Sinusoidal ease-in-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeinoutsine
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeinoutsine
  */
 export const easeInOutSine = /* @__PURE__ */ createEaseInOut(easeInSine);
 
 /**
  * Circular ease-in.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeincirc
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeincirc
  */
 export function easeInCirc(progress: number): number {
   return 1 - Math.sqrt(1 - progress * progress);
@@ -140,18 +140,18 @@ export function easeInCirc(progress: number): number {
 
 /**
  * Circular ease-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeoutcirc
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeoutcirc
  */
 export const easeOutCirc = /* @__PURE__ */ createEaseOut(easeInCirc);
 /**
  * Circular ease-in-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeinoutcirc
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeinoutcirc
  */
 export const easeInOutCirc = /* @__PURE__ */ createEaseInOut(easeInCirc);
 
 /**
  * Exponential ease-in.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeinexpo
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeinexpo
  */
 export function easeInExpo(progress: number): number {
   // Exact at the start, where the power would answer 1/1024.
@@ -160,11 +160,11 @@ export function easeInExpo(progress: number): number {
 
 /**
  * Exponential ease-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeoutexpo
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeoutexpo
  */
 export const easeOutExpo = /* @__PURE__ */ createEaseOut(easeInExpo);
 /**
  * Exponential ease-in-out.
- * @link https://js-toolkit-v4.studiometa.dev/utils/easings.html#easeinoutexpo
+ * @link https://js-toolkit.studiometa.dev/utils/easings.html#easeinoutexpo
  */
 export const easeInOutExpo = /* @__PURE__ */ createEaseInOut(easeInExpo);

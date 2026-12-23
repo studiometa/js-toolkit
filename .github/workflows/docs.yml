@@ -1,12 +1,12 @@
 name: docs
 
-# The 4.x documentation, served at js-toolkit-v4.studiometa.dev.
+# The 4.x documentation, served at js-toolkit.studiometa.dev by the
+# `js-toolkit-v4` Cloudflare Pages project. js-toolkit-v4.studiometa.dev, its
+# domain while 4.x was a prerelease, redirects there.
 #
-# It keeps that domain for as long as 4.x is a prerelease: `latest` on npm is
-# still 3.x, so js-toolkit.studiometa.dev must keep answering with the 3.x
-# pages. Those are built and deployed from the `3.x` branch, which is also the
-# production branch of the `js-toolkit` Cloudflare Pages project. The two
-# domains swap when 4.0.0 ships.
+# The 3.x pages are built and deployed from the `3.x` branch, to the
+# `js-toolkit` project, served at js-toolkit-v3.studiometa.dev. The pages that
+# only 3.x has redirect there: see `docs/public/_redirects`.
 
 on:
   push:

@@ -63,7 +63,7 @@ function updateUrlSearchParam(
  * objectToURLSearchParams({ filters: { color: 'red' } }, '').toString();
  * // filters%5Bcolor%5D=red
  * ```
- * @link https://js-toolkit-v4.studiometa.dev/utils/history.html#objecttourlsearchparams
+ * @link https://js-toolkit.studiometa.dev/utils/history.html#objecttourlsearchparams
  */
 export function objectToURLSearchParams(
   object: Record<string, SearchParamInput>,
@@ -90,7 +90,7 @@ function urlFor({ path, search, hash }: HistoryOptions): string {
 
 /**
  * Push a new history entry for the given URL parts.
- * @link https://js-toolkit-v4.studiometa.dev/utils/history.html#historypush
+ * @link https://js-toolkit.studiometa.dev/utils/history.html#historypush
  */
 export function historyPush(options: HistoryOptions, data: unknown = {}, title = ''): void {
   history.pushState(data, title, urlFor(options));
@@ -98,7 +98,7 @@ export function historyPush(options: HistoryOptions, data: unknown = {}, title =
 
 /**
  * Replace the current history entry with the given URL parts.
- * @link https://js-toolkit-v4.studiometa.dev/utils/history.html#historyreplace
+ * @link https://js-toolkit.studiometa.dev/utils/history.html#historyreplace
  */
 export function historyReplace(options: HistoryOptions, data: unknown = {}, title = ''): void {
   history.replaceState(data, title, urlFor(options));

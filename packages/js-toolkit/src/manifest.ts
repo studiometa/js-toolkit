@@ -30,7 +30,7 @@ function deriveToken(path: string): string {
 /**
  * Build a lazy component manifest from bundler module importers without importing or registering
  * anything. The registry resolves direct classes, named exports and default exports when needed.
- * @link https://js-toolkit-v4.studiometa.dev/api/registry/defineManifest.html
+ * @link https://js-toolkit.studiometa.dev/api/registry/defineManifest.html
  */
 export function defineManifest({
   modules,
@@ -64,7 +64,7 @@ export function defineManifest({
 
 /**
  * Return a lazy Vite glob unchanged, and reject eager glob values immediately.
- * @link https://js-toolkit-v4.studiometa.dev/api/registry/fromMetaGlob.html
+ * @link https://js-toolkit.studiometa.dev/api/registry/fromMetaGlob.html
  */
 export function fromMetaGlob(glob: Record<string, unknown>): ModuleRecord {
   for (const [path, importer] of Object.entries(glob)) {
@@ -79,7 +79,7 @@ export function fromMetaGlob(glob: Record<string, unknown>): ModuleRecord {
 
 /**
  * Convert a webpack context to lazy importers without loading any matched module.
- * @link https://js-toolkit-v4.studiometa.dev/api/registry/fromWebpackContext.html
+ * @link https://js-toolkit.studiometa.dev/api/registry/fromWebpackContext.html
  */
 export function fromWebpackContext(context: WebpackContextLike): ModuleRecord {
   return Object.fromEntries(

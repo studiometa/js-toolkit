@@ -35,7 +35,7 @@ type PresetOptions = Omit<StorageOptions, 'provider'>;
 
 /**
  * A storage over `localStorage`.
- * @link https://js-toolkit-v4.studiometa.dev/api/storage/presets.html
+ * @link https://js-toolkit.studiometa.dev/api/storage/presets.html
  */
 export function createLocalStorage<T extends object = Record<string, unknown>>(
   options?: PresetOptions,
@@ -45,7 +45,7 @@ export function createLocalStorage<T extends object = Record<string, unknown>>(
 
 /**
  * A storage over `sessionStorage`.
- * @link https://js-toolkit-v4.studiometa.dev/api/storage/presets.html
+ * @link https://js-toolkit.studiometa.dev/api/storage/presets.html
  */
 export function createSessionStorage<T extends object = Record<string, unknown>>(
   options?: PresetOptions,
@@ -55,7 +55,7 @@ export function createSessionStorage<T extends object = Record<string, unknown>>
 
 /**
  * A storage over the query string.
- * @link https://js-toolkit-v4.studiometa.dev/api/storage/presets.html
+ * @link https://js-toolkit.studiometa.dev/api/storage/presets.html
  */
 export function createUrlSearchParamsStorage<T extends object = Record<string, unknown>>(
   options?: PresetOptions & UrlProviderOptions,
@@ -69,7 +69,7 @@ export function createUrlSearchParamsStorage<T extends object = Record<string, u
 
 /**
  * A storage over search params held in the hash.
- * @link https://js-toolkit-v4.studiometa.dev/api/storage/presets.html
+ * @link https://js-toolkit.studiometa.dev/api/storage/presets.html
  */
 export function createUrlSearchParamsInHashStorage<T extends object = Record<string, unknown>>(
   options?: PresetOptions & UrlProviderOptions,

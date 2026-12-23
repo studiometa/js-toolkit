@@ -72,7 +72,7 @@ export interface SmoothToRecord<K extends string> {
 
 /**
  * Smooth a value toward a target with one shared frame subscription.
- * @link https://js-toolkit-v4.studiometa.dev/utils/motion.html#smoothto
+ * @link https://js-toolkit.studiometa.dev/utils/motion.html#smoothto
  */
 export function smoothTo(start?: number, options?: SmoothToOptions): SmoothTo;
 /**

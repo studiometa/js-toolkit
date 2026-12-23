@@ -310,7 +310,7 @@ export class Scheduler {
 
 /**
  * The one frame-aligned scheduler: the clock of the framework.
- * @link https://js-toolkit-v4.studiometa.dev/api/scheduler/defaultScheduler.html
+ * @link https://js-toolkit.studiometa.dev/api/scheduler/defaultScheduler.html
  */
 export const defaultScheduler = /* @__PURE__ */ getSharedRuntimeSlot(
   'scheduler:default',
@@ -320,7 +320,7 @@ export const defaultScheduler = /* @__PURE__ */ getSharedRuntimeSlot(
 
 /**
  * Await the next animation frame.
- * @link https://js-toolkit-v4.studiometa.dev/api/scheduler/nextFrame.html
+ * @link https://js-toolkit.studiometa.dev/api/scheduler/nextFrame.html
  */
 export function nextFrame(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve()));

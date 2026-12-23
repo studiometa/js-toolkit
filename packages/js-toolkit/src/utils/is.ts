@@ -2,7 +2,7 @@
 
 /**
  * Whether a value is `null`.
- * @link https://js-toolkit-v4.studiometa.dev/utils/is.html#isnull
+ * @link https://js-toolkit.studiometa.dev/utils/is.html#isnull
  */
 export function isNull(value: unknown): value is null {
   return value === null;
@@ -10,7 +10,7 @@ export function isNull(value: unknown): value is null {
 
 /**
  * Whether a value is anything but `undefined`.
- * @link https://js-toolkit-v4.studiometa.dev/utils/is.html#isdefined
+ * @link https://js-toolkit.studiometa.dev/utils/is.html#isdefined
  */
 export function isDefined<T>(value: T | undefined): value is T {
   return typeof value !== 'undefined';
@@ -18,7 +18,7 @@ export function isDefined<T>(value: T | undefined): value is T {
 
 /**
  * Whether a value is a string.
- * @link https://js-toolkit-v4.studiometa.dev/utils/is.html#isstring
+ * @link https://js-toolkit.studiometa.dev/utils/is.html#isstring
  */
 export function isString(value: unknown): value is string {
   return typeof value === 'string';
@@ -26,7 +26,7 @@ export function isString(value: unknown): value is string {
 
 /**
  * Whether a value is a number, `NaN` excluded.
- * @link https://js-toolkit-v4.studiometa.dev/utils/is.html#isnumber
+ * @link https://js-toolkit.studiometa.dev/utils/is.html#isnumber
  */
 export function isNumber(value: unknown): value is number {
   return typeof value === 'number' && !Number.isNaN(value);
@@ -34,7 +34,7 @@ export function isNumber(value: unknown): value is number {
 
 /**
  * Whether a value is a boolean.
- * @link https://js-toolkit-v4.studiometa.dev/utils/is.html#isboolean
+ * @link https://js-toolkit.studiometa.dev/utils/is.html#isboolean
  */
 export function isBoolean(value: unknown): value is boolean {
   return typeof value === 'boolean';
@@ -42,7 +42,7 @@ export function isBoolean(value: unknown): value is boolean {
 
 /**
  * Whether a value is callable.
- * @link https://js-toolkit-v4.studiometa.dev/utils/is.html#isfunction
+ * @link https://js-toolkit.studiometa.dev/utils/is.html#isfunction
  */
 export function isFunction(value: unknown): value is (...args: unknown[]) => unknown {
   return typeof value === 'function';
@@ -54,7 +54,7 @@ export function isFunction(value: unknown): value is (...args: unknown[]) => unk
  *
  * The tag is read through `Object.prototype`, so an object with no prototype
  * answers instead of throwing on a missing `toString`.
- * @link https://js-toolkit-v4.studiometa.dev/utils/is.html#isobject
+ * @link https://js-toolkit.studiometa.dev/utils/is.html#isobject
  */
 export function isObject(value: unknown): value is Record<string, unknown> {
   return Object.prototype.toString.call(value) === '[object Object]';
