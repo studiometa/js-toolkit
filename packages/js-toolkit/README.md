@@ -13,7 +13,7 @@
 Install the latest version via NPM:
 
 ```bash
-npm install @studiometa/js-toolkit
+npm install @studiometa/js-toolkit@3
 ```
 
 ## What is it?
@@ -34,7 +34,7 @@ Visit [js-toolkit-v3.studiometa.dev](https://js-toolkit-v3.studiometa.dev) to le
 The [`@studiometa/eslint-plugin-js-toolkit`](https://www.npmjs.com/package/@studiometa/eslint-plugin-js-toolkit) package provides an Oxlint/ESLint plugin that enforces best practices when writing components with this framework.
 
 ```bash
-npm install --save-dev @studiometa/eslint-plugin-js-toolkit
+npm install --save-dev @studiometa/eslint-plugin-js-toolkit@3
 ```
 
 See the [plugin README](https://github.com/studiometa/js-toolkit/blob/main/packages/eslint-plugin/README.md) or the [linting guide](https://js-toolkit-v3.studiometa.dev/guide/going-further/linting.html) for configuration details.

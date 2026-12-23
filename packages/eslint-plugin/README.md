@@ -11,7 +11,7 @@ Oxlint/ESLint plugin enforcing best practices for [@studiometa/js-toolkit](https
 ## Installation
 
 ```bash
-npm install --save-dev @studiometa/eslint-plugin-js-toolkit
+npm install --save-dev @studiometa/eslint-plugin-js-toolkit@3
 ```
 
 ## Configuration

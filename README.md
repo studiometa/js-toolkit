@@ -72,7 +72,7 @@ Visit [js-toolkit-v3.studiometa.dev](https://js-toolkit-v3.studiometa.dev) to le
 ## Installation
 
 ```bash
-npm install @studiometa/js-toolkit
+npm install @studiometa/js-toolkit@3
 ```
 
 See the [package README](./packages/js-toolkit/README.md) for a longer introduction, or the [Getting Started guide](https://js-toolkit-v3.studiometa.dev/guide/).

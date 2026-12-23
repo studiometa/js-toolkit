@@ -7,7 +7,7 @@ This guide will walk you through installing js-toolkit and building your first c
 ## Installation
 
 ```bash
-npm install @studiometa/js-toolkit
+npm install @studiometa/js-toolkit@3
 ```
 
 ## Hello World
