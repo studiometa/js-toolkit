@@ -1,9 +1,12 @@
 import {
   createRule,
   findEnclosingClass,
+  findMember,
   getAncestors,
   getKeyName,
   isComponentClass,
+  isFunctionNode,
+  isInstanceThis,
   type Node,
   type RuleContext,
 } from '../utils/ast.ts';
@@ -30,11 +33,10 @@ import {
  * lift it for every entry, which is exactly the false positive that guard
  * exists to prevent.
  *
- * **`no-deprecated-properties` is not fixable, and should not become so.**
- * `$parent` → `$closest()` and `$children` → `$watchChildren()` are not safe
- * textual rewrites; they change the shape of the call and often the logic
- * around it. A rename is the one case where a fixer is exactly right, and a
- * rule that is fixable for one of its eleven reports is worse than two rules.
+ * **A rename is always fixable, and most of `no-deprecated-properties` is
+ * not.** `$parent` → `$closest()` and `$children` → `$watchChildren()` are not
+ * safe textual rewrites; they change the shape of the call and often the logic
+ * around it. That rule only fixes the few reports whose result is the same.
  *
  * **The two rules say different things.** `no-deprecated-properties` reports
  * v3 names that v4 dropped. `$destroy` was never a v3-only name: it is v4's
@@ -54,10 +56,16 @@ import {
  *
  * `destroyed` has no such prefix — `emitter.destroyed`, `record.destroyed`
  * and a `destroyed` boolean are all ordinary code — so that half is narrowed
- * to the two places where it can only mean the hook: a non-static
- * `destroyed()` method definition in a class that reads as a v4 component,
- * and a `super.destroyed()` call inside one. A plain `foo.destroyed()` call is
- * left alone.
+ * to the places where it can only mean the hook, all inside a class that reads
+ * as a v4 component: a non-static `destroyed()` method definition (or a field
+ * holding a function), a `super.destroyed()` call, and a `this.destroyed` read
+ * when that same class defines the hook — renaming the definition alone would
+ * leave that one pointing at nothing. A plain `foo.destroyed()` call is left
+ * alone.
+ *
+ * A class which already declares the v4 name next to the v3 one, to support
+ * both versions, is reported and not fixed: the rename would declare the same
+ * member twice, and the last one would silently win.
  *
  * Computed access (`instance['$destroy']()`) is not flagged. It is rare, and a
  * fixer would have to guess the quote style of a string it did not write.
@@ -81,12 +89,64 @@ export const noDestroyLifecycle = createRule({
       return Boolean(enclosing) && isComponentClass(enclosing as Node);
     }
 
-    function rename(target: Node, messageId: string, to: string) {
+    function rename(node: Node, target: Node, messageId: string, from: string, to: string) {
+      const enclosing = findEnclosingClass(getAncestors(node, context));
+      const hasBothNames =
+        Boolean(enclosing) &&
+        Boolean(findMember(enclosing as Node, from)) &&
+        Boolean(findMember(enclosing as Node, to));
+
       context.report({
         node: target,
         messageId,
-        fix: (fixer: any) => fixer.replaceText(target, to),
+        ...(hasBothNames ? {} : { fix: (fixer: any) => fixer.replaceText(target, to) }),
       });
+    }
+
+    const renameMethod = (node: Node, target: Node) =>
+      rename(node, target, 'renamedMethod', '$destroy', '$unmount');
+
+    const renameHook = (node: Node, target: Node) =>
+      rename(node, target, 'renamedHook', 'destroyed', 'unmounted');
+
+    /**
+     * `this.destroyed` is an ordinary name, unless the class around it defines
+     * the hook.
+     */
+    function readsOwnHook(node: Node): boolean {
+      if (node.object?.type !== 'ThisExpression') return false;
+
+      const enclosing = findEnclosingClass(getAncestors(node, context));
+      const member = enclosing && findMember(enclosing, 'destroyed');
+
+      return Boolean(member) && isHook(member as Node) && isInstanceThis(node, enclosing!, context);
+    }
+
+    function isHook(member: Node): boolean {
+      return (
+        (member.type === 'MethodDefinition' && member.kind === 'method') ||
+        (member.type === 'PropertyDefinition' &&
+          Boolean(member.value) &&
+          isFunctionNode(member.value))
+      );
+    }
+
+    function checkDefinition(node: Node) {
+      if (node.computed || !node.key) return;
+
+      const name = getKeyName(node);
+
+      // A mixin overrides the framework's own teardown, which is why this is
+      // not restricted to a class that reads as a component.
+      if (name === '$destroy' && node.type === 'MethodDefinition') {
+        renameMethod(node, node.key);
+        return;
+      }
+
+      if (name !== 'destroyed' || node.static === true) return;
+      if (!isHook(node) || !inComponent(node)) return;
+
+      renameHook(node, node.key);
     }
 
     return {
@@ -96,34 +156,23 @@ export const noDestroyLifecycle = createRule({
         const name = node.property?.name;
 
         if (name === '$destroy') {
-          rename(node.property, 'renamedMethod', '$unmount');
+          renameMethod(node, node.property);
           return;
         }
 
         // `super.destroyed()` chains the hook of a mixin or an abstract
         // component, so the receiver settles what a bare name cannot.
-        if (name === 'destroyed' && node.object?.type === 'Super' && inComponent(node)) {
-          rename(node.property, 'renamedHook', 'unmounted');
+        if (
+          name === 'destroyed' &&
+          (node.object?.type === 'Super' || readsOwnHook(node)) &&
+          inComponent(node)
+        ) {
+          renameHook(node, node.property);
         }
       },
 
-      MethodDefinition(node: Node) {
-        if (node.computed || !node.key) return;
-
-        const name = getKeyName(node);
-
-        // A mixin overrides the framework's own teardown, which is why this is
-        // not restricted to a class that reads as a component.
-        if (name === '$destroy') {
-          rename(node.key, 'renamedMethod', '$unmount');
-          return;
-        }
-
-        if (name !== 'destroyed' || node.static === true) return;
-        if (!inComponent(node)) return;
-
-        rename(node.key, 'renamedHook', 'unmounted');
-      },
+      MethodDefinition: checkDefinition,
+      PropertyDefinition: checkDefinition,
     };
   },
 });

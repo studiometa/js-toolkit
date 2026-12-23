@@ -140,6 +140,57 @@ export function getAncestors(node: Node, context: RuleContext): Node[] {
 }
 
 /**
+ * Returns true if `this`, at the given node, is an instance of the given class.
+ *
+ * An arrow function keeps the `this` around it; any other function brings its
+ * own, unless it is the body of an instance method. A fixer which rewrites a
+ * `this.<name>` call needs this, where a report can afford the approximation.
+ */
+export function isInstanceThis(node: Node, classNode: Node, context: RuleContext): boolean {
+  const path = [...getAncestors(node, context), node];
+
+  for (let i = path.length - 1; i > 0; i--) {
+    const current = path[i];
+    const parent = path[i - 1];
+
+    if (parent === classNode.body) {
+      return (
+        current.static !== true &&
+        (current.type === 'MethodDefinition' || current.type === 'PropertyDefinition') &&
+        path[i + 1] === current.value
+      );
+    }
+
+    if (
+      (current.type === 'FunctionDeclaration' || current.type === 'FunctionExpression') &&
+      !(parent.type === 'MethodDefinition' && path[i - 2] === classNode.body)
+    ) {
+      return false;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Returns the instance member a class body declares under the given name.
+ */
+export function findMember(classNode: Node, name: string): Node | null {
+  for (const member of classNode?.body?.body ?? []) {
+    if (member.static === true || member.computed) continue;
+    if (getKeyName(member) === name) return member;
+  }
+  return null;
+}
+
+/**
+ * Returns true if a comment sits inside a node, where a fixer would drop it.
+ */
+export function hasCommentInside(node: Node, context: RuleContext): boolean {
+  return (context.sourceCode?.getCommentsInside?.(node) ?? []).length > 0;
+}
+
+/**
  * Returns true for the node types that open a new function scope.
  */
 export function isFunctionNode(node: Node): boolean {
@@ -361,6 +412,21 @@ function findStaticConfig(node: Node): Node | null {
  */
 export function findComponentConfig(node: Node): Node | null {
   return findDecoratorConfig(node) ?? findStaticConfig(node);
+}
+
+/**
+ * Drops the type-only wrappers of an expression: `x as T`, `x satisfies T`, `x!`.
+ */
+export function unwrapTypeAssertion(node: Node): Node {
+  let current = node;
+  while (
+    current?.type === 'TSAsExpression' ||
+    current?.type === 'TSSatisfiesExpression' ||
+    current?.type === 'TSNonNullExpression'
+  ) {
+    current = current.expression;
+  }
+  return current;
 }
 
 /**

@@ -27,6 +27,17 @@ describe('no-destroy-lifecycle', () => {
            static config = { name: 'Slider' };
            static destroyed() {}
          }`,
+        // Neither is a flag, declared or read.
+        `class Slider extends Base {
+           static config = { name: 'Slider' };
+           destroyed = false;
+           onClick() { if (this.destroyed) return; }
+         }`,
+        // `this` is another object here.
+        `class Slider extends Base {
+           static config = { name: 'Slider' };
+           onClick() { return { run() { return this.destroyed; } }; }
+         }`,
         // Computed access is left alone: the fixer would have to guess the
         // quote style of a string it did not write.
         `instance['$destroy']();`,
@@ -122,6 +133,50 @@ slider.$unmount();`,
       return super.$unmount();
     }
   };`,
+        },
+        // The class calls its own hook: both names move together.
+        {
+          code: `class Menu extends Base {
+  static config = { name: 'Menu' };
+  destroyed() {}
+  reset() { this.destroyed(); }
+}`,
+          errors: [{ messageId: 'renamedHook' }, { messageId: 'renamedHook' }],
+          output: `class Menu extends Base {
+  static config = { name: 'Menu' };
+  unmounted() {}
+  reset() { this.unmounted(); }
+}`,
+        },
+        // The hook written as a class field.
+        {
+          code: `class Menu extends Base {
+  static config = { name: 'Menu' };
+  destroyed = () => {};
+}`,
+          errors: [{ messageId: 'renamedHook' }],
+          output: `class Menu extends Base {
+  static config = { name: 'Menu' };
+  unmounted = () => {};
+}`,
+        },
+        // Both names are declared: a rename would silently drop one of them.
+        {
+          code: `class Menu extends Base {
+  static config = { name: 'Menu' };
+  destroyed() { super.destroyed(); }
+  unmounted() {}
+}`,
+          errors: [{ messageId: 'renamedHook' }, { messageId: 'renamedHook' }],
+          output: null,
+        },
+        {
+          code: `class Menu extends Base {
+  $destroy() {}
+  $unmount() {}
+}`,
+          errors: [{ messageId: 'renamedMethod' }],
+          output: null,
         },
         // A component recognised through the framework surface rather than a
         // `static config`.
