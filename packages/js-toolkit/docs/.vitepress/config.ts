@@ -55,7 +55,7 @@ export default withTwoslashInlineCache(
               text: 'Rationale',
               link: 'https://github.com/studiometa/js-toolkit/blob/main/packages/js-toolkit/RATIONALE.md',
             },
-            { text: 'v3.x documentation', link: 'https://js-toolkit.studiometa.dev/' },
+            { text: 'v3.x documentation', link: 'https://js-toolkit-v3.studiometa.dev/' },
           ],
         },
       ],

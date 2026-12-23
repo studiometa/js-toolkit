@@ -3,9 +3,8 @@ name: publish-and-release
 # Each merge into main releases 4.x from what its fragments describe. A manual
 # run (`gh workflow run publish.yml -f version=major`) forces a bump.
 #
-# `.changelog/prerelease` (`rc`) makes each release a prerelease
-# (4.0.0-rc.0, …) on the `next` dist-tag, which keeps `latest` on 3.x. A pull
-# request that deletes the file releases 4.0.0 on `latest`.
+# A release goes to the `latest` dist-tag. While a `.changelog/prerelease` file
+# exists (`rc`), each release is a prerelease (5.0.0-rc.0, …) on `next`.
 #
 # The `3.x` branch keeps its own copy of this file, which publishes on a tag
 # push. Tags pushed by this workflow start no other workflow.

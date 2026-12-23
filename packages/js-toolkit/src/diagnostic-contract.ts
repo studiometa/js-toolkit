@@ -73,7 +73,7 @@ const storage = Object.freeze({
 
 /**
  * Stable codes carried by toolkit diagnostics.
- * @link https://js-toolkit-v4.studiometa.dev/api/diagnostics/DIAGNOSTICS.html
+ * @link https://js-toolkit.studiometa.dev/api/diagnostics/DIAGNOSTICS.html
  */
 export const DIAGNOSTICS = Object.freeze({
   attribute,

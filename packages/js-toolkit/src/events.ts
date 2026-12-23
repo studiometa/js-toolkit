@@ -9,7 +9,7 @@ const dom = Object.freeze({
 
 /**
  * Public framework event names.
- * @link https://js-toolkit-v4.studiometa.dev/api/diagnostics/EVENTS.html
+ * @link https://js-toolkit.studiometa.dev/api/diagnostics/EVENTS.html
  */
 export const EVENTS = Object.freeze({
   component,

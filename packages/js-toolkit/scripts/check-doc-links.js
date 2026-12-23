@@ -16,7 +16,7 @@ import glob from 'fast-glob';
  */
 const packageRoot = resolve(dirname(new URL(import.meta.url).pathname), '..');
 const sourceRoot = resolve(packageRoot, 'src');
-const DOCS_ORIGIN = 'https://js-toolkit-v4.studiometa.dev';
+const DOCS_ORIGIN = 'https://js-toolkit.studiometa.dev';
 
 const stubs = glob.sync('subpaths/**/*.ts', { cwd: sourceRoot });
 const missing = [];

@@ -1,20 +1,18 @@
 # @studiometa/js-toolkit
 
-[![NPM Version](https://img.shields.io/npm/v/@studiometa/js-toolkit/next.svg?style=flat&colorB=3e63dd&colorA=414853)](https://www.npmjs.com/package/@studiometa/js-toolkit/v/next)
+[![NPM Version](https://img.shields.io/npm/v/@studiometa/js-toolkit.svg?style=flat&colorB=3e63dd&colorA=414853)](https://www.npmjs.com/package/@studiometa/js-toolkit/)
 [![Downloads](https://img.shields.io/npm/dm/@studiometa/js-toolkit?style=flat&colorB=3e63dd&colorA=414853)](https://www.npmjs.com/package/@studiometa/js-toolkit/)
 [![License](https://img.shields.io/npm/l/@studiometa/js-toolkit?style=flat&colorB=3e63dd&colorA=414853)](./LICENSE)
 
 > A JavaScript data-attributes driven micro-framework shipped with plenty of useful utility functions to boost your project.
 
-> [!WARNING]
-> **This is the 4.0 release candidate.** It is published under the `next` dist-tag, and it is a breaking major: `latest` still installs 3.x. The API is frozen: until 4.0.0 ships, a release candidate only gets fixes.
->
-> For 3.x, install `@studiometa/js-toolkit@latest` and read [js-toolkit.studiometa.dev](https://js-toolkit.studiometa.dev).
+> [!NOTE]
+> 4.0 is a breaking major. To upgrade from 3.x, read [the migration guide](https://js-toolkit.studiometa.dev/guide/migration/v3-to-v4.html). To stay on 3.x, install `@studiometa/js-toolkit@3` and read [js-toolkit-v3.studiometa.dev](https://js-toolkit-v3.studiometa.dev).
 
 ## Installation
 
 ```bash
-npm install @studiometa/js-toolkit@next
+npm install @studiometa/js-toolkit
 ```
 
 ## What is it?
@@ -50,7 +48,7 @@ There is no build step to adopt: the same class runs from a `<script type="modul
 
 ## Documentation
 
-[js-toolkit-v4.studiometa.dev](https://js-toolkit-v4.studiometa.dev) — the guide, the full API reference, and the [v3 to v4 migration guide](https://js-toolkit-v4.studiometa.dev/guide/migration/v3-to-v4.html).
+[js-toolkit.studiometa.dev](https://js-toolkit.studiometa.dev) — the guide, the full API reference, and the [v3 to v4 migration guide](https://js-toolkit.studiometa.dev/guide/migration/v3-to-v4.html).
 
 The design record lives in the repository: [DESIGN.md](./DESIGN.md) states what v4 does, and [RATIONALE.md](./RATIONALE.md) states why, which options were refused, and what the measurements are.
 

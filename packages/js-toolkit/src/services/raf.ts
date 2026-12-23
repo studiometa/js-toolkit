@@ -72,7 +72,7 @@ const rafState = /* @__PURE__ */ getSharedRuntimeSlot<{
 
 /**
  * Use the scheduler-backed frame service. Returned functions run in the write phase.
- * @link https://js-toolkit-v4.studiometa.dev/api/services/useRaf.html
+ * @link https://js-toolkit.studiometa.dev/api/services/useRaf.html
  */
 export function useRaf(): RafService {
   rafState.service ??= createRafService();
@@ -88,7 +88,7 @@ export type RafMixinOptions = ServiceMixinOptions<void>;
 
 /**
  * Subscribe `ticked()` to the frame service for each mount cycle.
- * @link https://js-toolkit-v4.studiometa.dev/api/services/mixins.html
+ * @link https://js-toolkit.studiometa.dev/api/services/mixins.html
  */
 export const withRaf = /* @__PURE__ */ createServiceMixin<RafHook & ServiceHandles<'ticked'>, void>(
   {

@@ -11,7 +11,7 @@
  * With `--well-known <directory>`, it builds every skill and publishes them in
  * `<directory>/.well-known/agent-skills/`: one archive per skill and the
  * `index.json` of the Agent Skills Discovery RFC, so
- * `npx skills add https://js-toolkit-v4.studiometa.dev` installs them.
+ * `npx skills add https://js-toolkit.studiometa.dev` installs them.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -21,7 +21,7 @@ import { dirname, join, posix, relative, resolve } from 'node:path';
 
 const repositoryRoot = resolve(dirname(new URL(import.meta.url).pathname), '..');
 const docsRoot = resolve(repositoryRoot, 'packages/js-toolkit/docs');
-const docsUrl = 'https://js-toolkit-v4.studiometa.dev';
+const docsUrl = 'https://js-toolkit.studiometa.dev';
 const discoverySchema = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
 
 /**

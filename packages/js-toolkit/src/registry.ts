@@ -242,7 +242,7 @@ if (!registryState.isReplacementListenerAttached) {
  * `INSTANCES` map key it publishes itself under: a subclass which extends a
  * component with extra config and forgets to rename would otherwise register
  * under `undefined` instead of colliding with the name it inherited.
- * @link https://js-toolkit-v4.studiometa.dev/api/registry/registerComponent.html
+ * @link https://js-toolkit.studiometa.dev/api/registry/registerComponent.html
  */
 export function registerComponent(ComponentClass: BaseConstructor): Promise<void> {
   return batchScans(() => addComponent(ComponentClass));
@@ -275,7 +275,7 @@ function addComponent(ComponentClass: BaseConstructor): void {
 
 /**
  * Register several classes in one call, scanned once. Resolves like `registerComponent()`.
- * @link https://js-toolkit-v4.studiometa.dev/api/registry/registerComponents.html
+ * @link https://js-toolkit.studiometa.dev/api/registry/registerComponents.html
  */
 export function registerComponents(...classes: BaseConstructor[]): Promise<void> {
   return batchScans(() => {
@@ -288,7 +288,7 @@ export function registerComponents(...classes: BaseConstructor[]): Promise<void>
 /**
  * Register lazy component entries. Element `data-mount` overrides the entry strategy; unloaded components have no instance.
  * The promise resolves once the eager entries this call found are imported, registered and mounted; it never rejects.
- * @link https://js-toolkit-v4.studiometa.dev/api/registry/registerManifest.html
+ * @link https://js-toolkit.studiometa.dev/api/registry/registerManifest.html
  */
 export function registerManifest(entries: ComponentManifest): Promise<void> {
   return batchScans(() => addManifestEntries(entries));

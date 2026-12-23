@@ -18,7 +18,7 @@
   "bugs": {
     "url": "https://github.com/studiometa/js-toolkit/issues"
   },
-  "homepage": "https://js-toolkit-v4.studiometa.dev",
+  "homepage": "https://js-toolkit.studiometa.dev",
   "files": [
     "dist",
     "skills",

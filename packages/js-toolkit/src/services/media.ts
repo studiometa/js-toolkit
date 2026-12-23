@@ -42,7 +42,7 @@ function createMediaQueryService(query: string): Service<MediaQueryProps> {
 
 /**
  * Use one shared service per normalized media query.
- * @link https://js-toolkit-v4.studiometa.dev/api/services/useMediaQuery.html
+ * @link https://js-toolkit.studiometa.dev/api/services/useMediaQuery.html
  */
 export function useMediaQuery(query: string): Service<MediaQueryProps> {
   const key = query.trim();
@@ -56,7 +56,7 @@ export function useMediaQuery(query: string): Service<MediaQueryProps> {
 
 /**
  * Use the `(prefers-reduced-motion: reduce)` media-query service.
- * @link https://js-toolkit-v4.studiometa.dev/api/services/usePrefersReducedMotion.html
+ * @link https://js-toolkit.studiometa.dev/api/services/usePrefersReducedMotion.html
  */
 export function usePrefersReducedMotion(): Service<MediaQueryProps> {
   return useMediaQuery(REDUCED_MOTION);

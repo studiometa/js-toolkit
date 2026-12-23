@@ -41,7 +41,7 @@ function delimitedCase(string: string, delimiter: string): string {
 
 /**
  * Convert a string to lowercase.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#lowercase
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#lowercase
  */
 export function lowerCase(string: string): string {
   return string.toLowerCase();
@@ -49,7 +49,7 @@ export function lowerCase(string: string): string {
 
 /**
  * Convert a string to UPPERCASE.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#uppercase
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#uppercase
  */
 export function upperCase(string: string): string {
   return string.toUpperCase();
@@ -61,7 +61,7 @@ export function upperCase(string: string): string {
  *
  * This is not {@link pascalCase} — it never splits words, so it round-trips a
  * name the framework read from source.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#capitalize
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#capitalize
  */
 export function capitalize(string: string): string {
   return upperCase(string.charAt(0)) + string.slice(1);
@@ -69,7 +69,7 @@ export function capitalize(string: string): string {
 
 /**
  * Convert a string to `PascalCase`.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#pascalcase
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#pascalcase
  */
 export const pascalCase = /* @__PURE__ */ memo(function pascalCase(string: string): string {
   return split(string)
@@ -79,7 +79,7 @@ export const pascalCase = /* @__PURE__ */ memo(function pascalCase(string: strin
 
 /**
  * Convert a string to `camelCase`.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#camelcase
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#camelcase
  */
 export const camelCase = /* @__PURE__ */ memo(function camelCase(string: string): string {
   const result = pascalCase(string);
@@ -88,7 +88,7 @@ export const camelCase = /* @__PURE__ */ memo(function camelCase(string: string)
 
 /**
  * Convert a string to `kebab-case`, the shape of a `data-` attribute.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#kebabcase
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#kebabcase
  */
 export const kebabCase = /* @__PURE__ */ memo(function kebabCase(string: string): string {
   return delimitedCase(string, '-');
@@ -96,14 +96,14 @@ export const kebabCase = /* @__PURE__ */ memo(function kebabCase(string: string)
 
 /**
  * Convert a string to `snake_case`.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#snakecase
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#snakecase
  */
 export const snakeCase = /* @__PURE__ */ memo(function snakeCase(string: string): string {
   return delimitedCase(string, '_');
 });
 /**
  * Add the given characters to the start of a string, once.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#withleadingcharacters
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#withleadingcharacters
  */
 export function withLeadingCharacters(string: string, characters: string): string {
   return `${characters}${withoutLeadingCharacters(string, characters)}`;
@@ -115,7 +115,7 @@ export function withLeadingCharacters(string: string, characters: string): strin
  * No characters is nothing to remove: every helper here returns the string
  * unchanged rather than treating the empty match every string starts and ends
  * with as a hit.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#withoutleadingcharacters
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#withoutleadingcharacters
  */
 export function withoutLeadingCharacters(string: string, characters: string): string {
   if (characters.length === 0) {
@@ -126,7 +126,7 @@ export function withoutLeadingCharacters(string: string, characters: string): st
 
 /**
  * Remove the given characters from the start of a string, as often as they repeat.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#withoutleadingcharactersrecursive
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#withoutleadingcharactersrecursive
  */
 export function withoutLeadingCharactersRecursive(string: string, characters: string): string {
   if (characters.length === 0) {
@@ -141,7 +141,7 @@ export function withoutLeadingCharactersRecursive(string: string, characters: st
 
 /**
  * Add the given characters to the end of a string, once.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#withtrailingcharacters
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#withtrailingcharacters
  */
 export function withTrailingCharacters(string: string, characters: string): string {
   return `${withoutTrailingCharacters(string, characters)}${characters}`;
@@ -149,7 +149,7 @@ export function withTrailingCharacters(string: string, characters: string): stri
 
 /**
  * Remove the given characters from the end of a string, once.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#withouttrailingcharacters
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#withouttrailingcharacters
  */
 export function withoutTrailingCharacters(string: string, characters: string): string {
   if (characters.length === 0) {
@@ -160,7 +160,7 @@ export function withoutTrailingCharacters(string: string, characters: string): s
 
 /**
  * Remove the given characters from the end of a string, as often as they repeat.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#withouttrailingcharactersrecursive
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#withouttrailingcharactersrecursive
  */
 export function withoutTrailingCharactersRecursive(string: string, characters: string): string {
   if (characters.length === 0) {
@@ -175,7 +175,7 @@ export function withoutTrailingCharactersRecursive(string: string, characters: s
 
 /**
  * Add a leading slash to a string, once.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#withleadingslash
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#withleadingslash
  */
 export function withLeadingSlash(string: string): string {
   return withLeadingCharacters(string, '/');
@@ -183,7 +183,7 @@ export function withLeadingSlash(string: string): string {
 
 /**
  * Remove the leading slash from a string, once.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#withoutleadingslash
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#withoutleadingslash
  */
 export function withoutLeadingSlash(string: string): string {
   return withoutLeadingCharacters(string, '/');
@@ -191,7 +191,7 @@ export function withoutLeadingSlash(string: string): string {
 
 /**
  * Add a trailing slash to a string, once.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#withtrailingslash
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#withtrailingslash
  */
 export function withTrailingSlash(string: string): string {
   return withTrailingCharacters(string, '/');
@@ -199,7 +199,7 @@ export function withTrailingSlash(string: string): string {
 
 /**
  * Remove the trailing slash from a string, once.
- * @link https://js-toolkit-v4.studiometa.dev/utils/strings.html#withouttrailingslash
+ * @link https://js-toolkit.studiometa.dev/utils/strings.html#withouttrailingslash
  */
 export function withoutTrailingSlash(string: string): string {
   return withoutTrailingCharacters(string, '/');

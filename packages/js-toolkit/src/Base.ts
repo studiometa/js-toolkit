@@ -889,7 +889,7 @@ const GUARD_FAILED = Symbol('guard-failed');
 
 /**
  * The class every component extends.
- * @link https://js-toolkit-v4.studiometa.dev/api/
+ * @link https://js-toolkit.studiometa.dev/api/
  */
 export class Base<T extends BaseProps = BaseProps> {
   /** A class-owned brand inherited by subclasses and shared by bundled copies. */
