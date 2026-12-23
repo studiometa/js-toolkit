@@ -2,7 +2,7 @@
 
 v4 is a full breaking major. There is no bridge release and no compatibility layer: `@studiometa/js-toolkit` 4.0 and `@studiometa/ui` 2.0 ship together.
 
-Migration help is tooling, not runtime shims. Lint rules flag `$children`, `$parent`, `updated()` and the old handler signatures, and codemods cover mechanical renames only.
+Migration help is tooling, not runtime shims. The `v4` config of `@studiometa/eslint-plugin-js-toolkit` flags removed APIs such as `$children`, `$parent`, `updated()` and `config.emits`. There are no codemods: the [removal checklist](#removal-checklist) gives the replacement of each API.
 
 [[toc]]
 
@@ -317,7 +317,7 @@ useScroll(this.$refs.panel); // a region
 
 ### `tween` and `animate` are not shipped
 
-Time-based playback, stagger, sequencing, morphing and text splitting move to a separate `ui-animation` package, with Motion as declarative components and GSAP as a lifecycle-and-scoping decorator.
+Time-based playback, stagger, sequencing, morphing and text splitting move to two separate packages: `@studiometa/ui-motion` for [Motion](https://motion.dev) and `@studiometa/ui-gsap` for [GSAP](https://gsap.com). Both provide declarative components.
 
 `exit`, `layout` and `layoutId` are not an engine's job — native view transitions solve them, and [`viewTransition()`](/api/scheduler/viewTransition.html) is in core.
 
@@ -370,6 +370,6 @@ The detail now carries `severity`, `code`, `message`, an optional `component`, a
 | `LoadService`                     | —                                              |
 | `domScheduler`, `SmartQueue`      | `defaultScheduler`                             |
 | `afterWrite`                      | the next frame's `read`, or a `ResizeObserver` |
-| `tween`, `animate`                | the `ui-animation` package                     |
+| `tween`, `animate`                | `@studiometa/ui-motion`, `@studiometa/ui-gsap` |
 | `EVENTS.error`                    | `EVENTS.diagnostic`                            |
 | `<tk-name>`, arbitrary selectors  | `data-component`                               |

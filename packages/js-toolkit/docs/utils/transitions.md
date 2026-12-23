@@ -121,6 +121,6 @@ See [`waitFor()`](/api/test/#waitfor).
 
 ## What is not here
 
-Time-based playback, stagger, sequencing, morphing and text splitting are the separate `ui-animation` package. `tween` and `animate` are not shipped.
+Time-based playback, stagger, sequencing, morphing and text splitting are in the separate `@studiometa/ui-motion` and `@studiometa/ui-gsap` packages. `tween` and `animate` are not shipped.
 
 `exit`, `layout` and `layoutId` are not an engine's job — [`viewTransition()`](/api/scheduler/viewTransition.html) solves them, and it is in core.

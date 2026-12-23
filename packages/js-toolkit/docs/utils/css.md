@@ -102,4 +102,4 @@ An `undefined` value does nothing, so a caller with an optional state does not h
 
 ## What is not here
 
-`addClass`, `removeClass`, `toggleClass`, `addStyle`, `removeStyle` and `animate` are not shipped. `el.classList` and `el.style` say the first five, and time-based playback belongs to the separate `ui-animation` package.
+`addClass`, `removeClass`, `toggleClass`, `addStyle`, `removeStyle` and `animate` are not shipped. `el.classList` and `el.style` say the first five, and time-based playback belongs to the separate `@studiometa/ui-motion` and `@studiometa/ui-gsap` packages.

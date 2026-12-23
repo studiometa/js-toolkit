@@ -81,7 +81,7 @@ An easing shapes a **progress**, so it pairs with a value that already runs `0 â
 There is no clock here â€” an easing is a pure function of a progress you already have.
 
 - For a value chasing a target frame by frame, use [`damp()` or `smoothTo()`](./motion.html).
-- For time-based playback, stagger and sequencing, that is the separate `ui-animation` package. `tween` and `animate` are not shipped.
+- For time-based playback, stagger and sequencing, use the separate `@studiometa/ui-motion` and `@studiometa/ui-gsap` packages. `tween` and `animate` are not shipped.
 
 ## The functions
 

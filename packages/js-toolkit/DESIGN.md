@@ -907,7 +907,7 @@ scrollTo(target, { …the same, behavior }): ScrollPosition
 
 The keyframes interpolator and its `cubicBezier` stay in `migration/ScrollAnimation/`, beside the only family that calls them, so they leave with it in one deletion.
 
-Out of core, in a separate `ui-animation` package: time-based playback, stagger, sequencing, morphing and text splitting. Two entry points over one package — Motion as declarative components (`data-component="Motion"`, its props as `data-option-*`), and GSAP as a lifecycle and scoping decorator (`gsap.context()` bound to the mount cycle) with thin `Gsap` and `GsapTimeline` components. Both keep the vocabulary of their engine.
+Out of core, in two separate packages, `@studiometa/ui-motion` and `@studiometa/ui-gsap`: time-based playback, stagger, sequencing, morphing and text splitting. Motion comes as declarative components (`data-component="Motion"`, its props as `data-option-*`), and GSAP as a lifecycle and scoping decorator (`gsap.context()` bound to the mount cycle) with thin `Gsap` and `GsapTimeline` components. Both keep the vocabulary of their engine.
 
 `exit`, `layout` and `layoutId` are not the job of an engine. Native view transitions solve them, and they are in core (§7).
 
@@ -1108,4 +1108,4 @@ See [RATIONALE.md — 13. Testing](./RATIONALE.md#13-testing).
 1. **Naming and composition APIs** (2026-08-14): `config.components` keeps its name and object shape, with the dynamic-import form of §11d. `$watchChildren` stays. `config.use` and `config.siblings` are not planned (#697).
 2. **Does `$emit` cancellation gate anything in the framework?** No. Component code reads `defaultPrevented`. Framework notifications follow their own protocol, and a cancelled diagnostic suppresses its default output only.
 3. **The `mountStrategy` vocabulary and the `withMountWhen*` decorators**: `visible[:<rootMargin>]` is one-shot, `in-view[:<rootMargin>]` is reversible, and the registry replaces the decorators that wrap a constructor (#751).
-4. **Migration phases** (2026-08-11): no further bridge and no backport release. `@studiometa/js-toolkit` 4.0 and `@studiometa/ui` 2.0 ship as full breaking majors, together. Further migration help is tooling: lint rules flag `$children`, `$parent`, `updated()` and the old handler signatures, and codemods cover mechanical renames only.
+4. **Migration phases** (2026-08-11): no further bridge and no backport release. `@studiometa/js-toolkit` 4.0 and `@studiometa/ui` 2.0 ship as full breaking majors, together. Further migration help is tooling: lint rules flag `$children`, `$parent`, `updated()` and the other removed members. No codemod is shipped.
