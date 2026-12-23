@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. Each pull request adds a fragment in `.changelog/`; the release workflow folds them in here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 4.1.0 - 2026-12-23
+
+### Added
+
+- **eslint-plugin:** the `v4` config fixes more v3 code with `--fix`: `this.$services.enable('ticked')` and `.disable('ticked')`, a bare `this.$update();`, literal object and array option defaults, and `this.destroyed()` calls ([#904])
+- **eslint-plugin:** the `v4` config suggests a replacement for `$children.Foo`, `$terminate()`, `terminated()` and `$log()`, whose v4 counterpart can give another result; apply them in the editor or with `oxlint --fix-suggestions` ([#904])
+- **eslint-plugin:** add the `no-removed-imports` rule to the `v4` config: it reports the imports of `createApp`, `withExtraConfig`, `withGroup`, and the `withMount*` and `import*` helpers that v4 removed ([#904])
+- **eslint-plugin:** add the `emit-single-payload` rule to the `v4` config: it reports `this.$emit()` with several payloads, or with a literal which is not an object ([#904])
+
+### Fixed
+
+- **eslint-plugin:** `no-destroy-lifecycle` no longer declares `unmounted()` twice when it fixes a class which already has both hooks ([#904])
+
+[#904]: https://github.com/studiometa/js-toolkit/pull/904
+
 ## 4.0.0 - 2026-12-23
 
 ### Changed
