@@ -90,6 +90,8 @@ The same set in `.oxlintrc.json`:
     "js-toolkit/no-conflicting-negated-option": "error",
     "js-toolkit/no-destroy-lifecycle": "error",
     "js-toolkit/no-deprecated-properties": ["error", { "version": "v4" }],
+    "js-toolkit/no-removed-imports": "error",
+    "js-toolkit/emit-single-payload": "error",
     "js-toolkit/no-dispatch-event": "warn",
     "js-toolkit/no-shadow-dom": "error",
     "js-toolkit/no-event-listener-methods": "error",
@@ -99,6 +101,42 @@ The same set in `.oxlintrc.json`:
   }
 }
 ```
+
+#### Migrate from v3
+
+The v4 set also helps to move a v3 codebase. Enable it in place of the v3 set, commit your work, then apply the fixes:
+
+```bash
+npx eslint --fix .
+# or
+npx oxlint --fix .
+```
+
+These fixes give the v4 name of the same thing:
+
+| v3                                                                                            | v4                              |
+| --------------------------------------------------------------------------------------------- | ------------------------------- |
+| `destroyed()`, `super.destroyed()`, and `this.destroyed()` in the class that defines the hook | `unmounted()`                   |
+| `$destroy()`                                                                                  | `$unmount()`                    |
+| `this.$services.enable('ticked');`                                                            | `this.$services.ticked.start()` |
+| `this.$services.disable('ticked');`, except in code that `mounted()` runs                     | `this.$services.ticked.stop()`  |
+| `this.$update();` as a statement of its own, in a class without `updated()`                   | removed                         |
+| an option `default` which is an object or array of literals                                   | a factory                       |
+
+The service names are those of v4, so `loaded` is not fixed. `$services.ticked` only exists on a class which extends `withRaf(…)`, and the same goes for the other services: the fix does not add the mixin.
+
+Some reports carry a suggestion instead, because the result can differ. ESLint shows suggestions in the editor and `--fix` never applies them. Oxlint applies all of them with `npx oxlint --fix-suggestions .`: review the diff.
+
+| v3                                | Suggestion           | What differs                                                                                           |
+| --------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------ |
+| `this.$terminate()`               | `this.$unmount()`    | The component can mount again, for example when its element moves. Keep a field to run something once. |
+| `terminated()`                    | `unmounted()`        | The hook runs on each unmount.                                                                         |
+| `this.$children.Foo`              | `this.$query('Foo')` | Only mounted components are returned, and never a promise.                                             |
+| `this.$log(…)`                    | `console.log(…)`     | `$log()` was silent without the `log` option, and printed the id of the component.                     |
+| `await this.$update();`           | removed              | The code after it no longer waits. The same suggestion covers a class which defines `updated()`.       |
+| any other object or array default | a factory            | Its expressions run once per instance.                                                                 |
+
+The other reports have no fix: `$parent`, `$root`, `updated()`, `config.emits`, the imports of `no-removed-imports`, the payloads of `emit-single-payload`, writes to `$options`. The linter does not see templates, handler signatures, service props, or `$services` and `$children` read from another object than `this`. Follow [the migration guide](https://js-toolkit.studiometa.dev/guide/migration/v3-to-v4.html) for these.
 
 ### ESLint
 
@@ -204,27 +242,33 @@ export default [
 
 These rules describe v4 only, and ship in `configs.v4` rather than in `configs.recommended`.
 
-| Rule                                       | Description                                                                                                                                                                                    | v4    | Fixable |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ------- |
-| `js-toolkit/no-write-in-read-phase`        | Disallows a DOM write in a read-phase callback — a frame hook, a subscriber of a read-phase service, or a `$read()` task. Return a render function, or write from `$write()`.                  | error |         |
-| `js-toolkit/no-options-assignment`         | Disallows writing to `this.$options`. Every option is a getter with no setter, so the assignment throws at runtime; this moves the failure to CI.                                              | error |         |
-| `js-toolkit/prefer-instance-scheduler`     | Warns on `defaultScheduler.read()` / `.write()` inside a component. `this.$read()` and `this.$write()` tie the task to the instance, so destroying it cancels the task.                        | warn  |         |
-| `js-toolkit/option-default-factory`        | Disallows a literal object or array as an option `default` — every instance would share it. Core warns at runtime, but only once a component mounts.                                           | error |         |
-| `js-toolkit/no-conflicting-negated-option` | Disallows declaring both a boolean option `x` and an option named `noX`, which would make `data-option-no-x` mean two things. Core deliberately does not check this on every mount.            | error |         |
-| `js-toolkit/no-deprecated-properties`      | With `{ "version": "v4" }`: reports `$parent`, `$root`, `$children`, `$update`, `$warn`, `$log`, `$terminate`, `$services.enable()`/`.disable()`, `updated()`, `terminated()`, `config.emits`. | error |         |
-| `js-toolkit/no-destroy-lifecycle`          | Renames `$destroy()` to `$unmount()` and the `destroyed()` hook to `unmounted()` — the v4 names. See below.                                                                                    | error | 🔧      |
+🔧 is fixed by `--fix`, 💡 carries a suggestion. See [Migrate from v3](#migrate-from-v3).
+
+| Rule                                       | Description                                                                                                                                                                                             | v4    | Fixable |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ------- |
+| `js-toolkit/no-write-in-read-phase`        | Disallows a DOM write in a read-phase callback — a frame hook, a subscriber of a read-phase service, or a `$read()` task. Return a render function, or write from `$write()`.                           | error |         |
+| `js-toolkit/no-options-assignment`         | Disallows writing to `this.$options`. Every option is a getter with no setter, so the assignment throws at runtime; this moves the failure to CI.                                                       | error |         |
+| `js-toolkit/prefer-instance-scheduler`     | Warns on `defaultScheduler.read()` / `.write()` inside a component. `this.$read()` and `this.$write()` tie the task to the instance, so destroying it cancels the task.                                 | warn  |         |
+| `js-toolkit/option-default-factory`        | Disallows a literal object or array as an option `default` — every instance would share it. Core warns at runtime, but only once a component mounts.                                                    | error | 🔧 💡   |
+| `js-toolkit/no-conflicting-negated-option` | Disallows declaring both a boolean option `x` and an option named `noX`, which would make `data-option-no-x` mean two things. Core deliberately does not check this on every mount.                     | error |         |
+| `js-toolkit/no-deprecated-properties`      | With `{ "version": "v4" }`: reports `$parent`, `$root`, `$children`, `$update`, `$log`, `$terminate`, `$services.enable()`/`.disable()`, `updated()`, `terminated()`, `config.emits`.                   | error | 🔧 💡   |
+| `js-toolkit/no-destroy-lifecycle`          | Renames `$destroy()` to `$unmount()` and the `destroyed()` hook to `unmounted()` — the v4 names. See below.                                                                                             | error | 🔧      |
+| `js-toolkit/no-removed-imports`            | Disallows importing `createApp`, `withExtraConfig`, `withGroup`, `withMountOnMediaQuery`, `withMountWhen*`, `importWhen*`, `importOnInteraction` or `importOnMediaQuery` from `@studiometa/js-toolkit`. | error |         |
+| `js-toolkit/emit-single-payload`           | Requires at most one payload in `this.$emit(event, payload)`, and an object. A payload which is not a literal is not checked, since its type is not known.                                              | error |         |
 
 #### `no-destroy-lifecycle`
 
 v4 has no destroyed state. `$mount()` and `$unmount()` are one boolean with two values, and the method that used to be called `$destroy()` documented itself as the reversible inverse of `$mount()`. `$mount()`/`$unmount()` and `mounted()`/`unmounted()` are symmetric pairs where `$mount()`/`$destroy()` was not. Vue 3 made the same rename to `beforeDestroy`/`destroyed`.
 
-The rename is not an entry in `no-deprecated-properties`, for three reasons. That rule only flags a member expression whose object is `this`, deliberately, so that `someLibrary.$parent` is not noise — but most `$destroy()` calls are `instance.$destroy()`, so folding the rename in would miss the common case, and lifting the guard for one entry would lift it for all of them. That rule is also not fixable and should not become so: `$parent` → `$closest()` is not a safe textual rewrite, while a rename is exactly the case a fixer fits. And the two rules say different things — `no-deprecated-properties` reports v3 names v4 dropped, whereas `$destroy` is v4's own name, renamed while v4 is unreleased.
+The rename is not an entry in `no-deprecated-properties`, for three reasons. That rule only flags a member expression whose object is `this`, deliberately, so that `someLibrary.$parent` is not noise — but most `$destroy()` calls are `instance.$destroy()`, so folding the rename in would miss the common case, and lifting the guard for one entry would lift it for all of them. A rename is also always fixable, while most entries of that rule are not: `$parent` → `$closest()` is not a safe textual rewrite. And the two rules say different things — `no-deprecated-properties` reports v3 names v4 dropped, whereas `$destroy` is v4's own name, renamed while v4 is unreleased.
 
 The two halves are asymmetric, because the two names are.
 
 `$destroy` is flagged on **any** receiver — `this.$destroy()`, `instance.$destroy()`, `super.$destroy()` — and on a `$destroy()` method definition, which is what a service mixin overriding the framework's teardown writes. The `$` prefix is the toolkit's own namespace, and the rule ships in `configs.v4` only; that opt-in is the guard against rewriting an unrelated library's API.
 
-`destroyed` has no prefix to lean on — `emitter.destroyed`, `record.destroyed` and a plain `destroyed` boolean are ordinary code — so that half is narrowed to the two places where it can only be the hook: a non-static `destroyed()` method definition in a class that reads as a v4 component, and a `super.destroyed()` call inside one. A bare `foo.destroyed()` is left alone.
+`destroyed` has no prefix to lean on — `emitter.destroyed`, `record.destroyed` and a plain `destroyed` boolean are ordinary code — so that half is narrowed to the places where it can only be the hook, inside a class that reads as a v4 component: a non-static `destroyed()` method definition, a `super.destroyed()` call, and `this.destroyed` when the same class defines the hook. A bare `foo.destroyed()` is left alone.
+
+A class which declares both names, to support both versions, is reported and not fixed: the rename would declare the same member twice.
 
 Computed access (`instance['$destroy']()`) is not flagged: it is rare, and the fixer would have to guess the quote style of a string it did not write.
 

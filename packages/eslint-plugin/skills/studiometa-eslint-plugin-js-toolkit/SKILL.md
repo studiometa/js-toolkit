@@ -31,6 +31,13 @@ With Oxlint, add the plugin under the name `js-toolkit` in `jsPlugins` and copy 
 }
 ```
 
+## Migrate from v3 to v4
+
+Enable the v4 set, commit, then run the linter with `--fix`. The fixes give the v4 name of the same thing. Other reports carry a suggestion, because the result can differ: read what differs before you apply it. "Migrate from v3" in `references/README.md` lists both, and what stays manual.
+
+- ESLint: suggestions show in the editor, and in `--format json` under `suggestions`.
+- Oxlint: `--fix-suggestions` applies all of them. Review the diff.
+
 ## Fix a warning
 
 - Read the rule description in `references/README.md` before the change.

@@ -36,6 +36,8 @@ import {
   optionDefaultFactory,
   noConflictingNegatedOption,
   noDestroyLifecycle,
+  noRemovedImports,
+  emitSinglePayload,
 } from './rules/index.ts';
 
 const PLUGIN_NAME = 'js-toolkit';
@@ -77,6 +79,8 @@ const rules = {
   'option-default-factory': optionDefaultFactory,
   'no-conflicting-negated-option': noConflictingNegatedOption,
   'no-destroy-lifecycle': noDestroyLifecycle,
+  'no-removed-imports': noRemovedImports,
+  'emit-single-payload': emitSinglePayload,
 };
 
 const recommendedRules: Record<string, string> = {
@@ -128,6 +132,8 @@ const v4Rules: Record<string, unknown> = {
   [`${PLUGIN_NAME}/no-conflicting-negated-option`]: 'error',
   [`${PLUGIN_NAME}/no-destroy-lifecycle`]: 'error',
   [`${PLUGIN_NAME}/no-deprecated-properties`]: ['error', { version: 'v4' }],
+  [`${PLUGIN_NAME}/no-removed-imports`]: 'error',
+  [`${PLUGIN_NAME}/emit-single-payload`]: 'error',
   [`${PLUGIN_NAME}/no-dispatch-event`]: 'warn',
   [`${PLUGIN_NAME}/no-shadow-dom`]: 'error',
   [`${PLUGIN_NAME}/no-event-listener-methods`]: 'error',

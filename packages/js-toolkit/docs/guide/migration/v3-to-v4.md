@@ -2,7 +2,22 @@
 
 v4 is a full breaking major. There is no bridge release and no compatibility layer: `@studiometa/js-toolkit` 4.0 and `@studiometa/ui` 2.0 ship together.
 
-Migration help is tooling, not runtime shims. The `v4` config of `@studiometa/eslint-plugin-js-toolkit` flags removed APIs such as `$children`, `$parent`, `updated()` and `config.emits`. There are no codemods: the [removal checklist](#removal-checklist) gives the replacement of each API.
+Migration help is tooling, not runtime shims. The `v4` config of `@studiometa/eslint-plugin-js-toolkit` flags removed APIs such as `$children`, `$parent`, `updated()`, `config.emits` and `createApp()`, and fixes the ones which only changed name.
+
+Enable the config, commit your work, then run the linter:
+
+```bash
+npx eslint --fix .
+# or
+npx oxlint --fix .
+```
+
+- **Fixed:** `destroyed()` and `$destroy()`, `this.$services.enable('ticked')` and `.disable('ticked')`, a bare `this.$update();`, and literal object or array option defaults. The fix does not add the service mixin, such as `withRaf()`, that `$services.ticked` needs.
+- **Suggested, because the result can differ:** `this.$children.Foo` → `this.$query('Foo')`, `$terminate()` → `$unmount()`, `terminated()` → `unmounted()`, `$log()` → `console.log()`. Apply these one by one in your editor, or all at once with `npx oxlint --fix-suggestions .`, then review the diff.
+- **Reported only:** `$parent`, `$root`, `updated()`, `config.emits`, `createApp()`, `withExtraConfig()`, `withGroup`, the `withMountWhen*` decorators, the `importWhen*` helpers, writes to `$options`, and an `$emit()` with several payloads or a literal which is not an object.
+- **Not detected:** templates, handler signatures and service props.
+
+The [plugin documentation](https://github.com/studiometa/js-toolkit/tree/main/packages/eslint-plugin#migrate-from-v3) lists the exact cases. There is no codemod for the rest: the [removal checklist](#removal-checklist) gives the replacement of each API.
 
 [[toc]]
 
