@@ -65,7 +65,7 @@ export type Managers = {
 /**
  * Base class.
  *
- * @link https://js-toolkit.studiometa.dev/api/
+ * @link https://js-toolkit-v3.studiometa.dev/api/
  */
 export class Base<T extends BaseProps = BaseProps> {
   /**
@@ -81,7 +81,7 @@ export class Base<T extends BaseProps = BaseProps> {
 
   /**
    * Config.
-   * @link https://js-toolkit.studiometa.dev/api/configuration.html
+   * @link https://js-toolkit-v3.studiometa.dev/api/configuration.html
    */
   static config: BaseConfig = {
     name: 'Base',
@@ -107,19 +107,19 @@ export class Base<T extends BaseProps = BaseProps> {
 
   /**
    * The instance id.
-   * @link https://js-toolkit.studiometa.dev/api/instance-properties.html#id
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-properties.html#id
    */
   $id: string;
 
   /**
    * The root element.
-   * @link https://js-toolkit.studiometa.dev/api/instance-properties.html#el
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-properties.html#el
    */
   $el: T['$el'] & BaseEl;
 
   /**
    * The state of the component.
-   * @link https://js-toolkit.studiometa.dev/api/instance-properties.html#isMounted
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-properties.html#isMounted
    */
   $isMounted = false;
 
@@ -138,7 +138,7 @@ export class Base<T extends BaseProps = BaseProps> {
   /**
    * Get the root instance of the app.
    * @deprecated Use `$closest(name)` instead. Will be removed in v4.
-   * @link https://js-toolkit.studiometa.dev/api/instance-properties.html#root
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-properties.html#root
    */
   get $root(): Base {
     if (isDev) {
@@ -168,7 +168,7 @@ export class Base<T extends BaseProps = BaseProps> {
   /**
    * The parent instance if the current instance is registered as a child component in a parent component.
    * @deprecated Use `$closest(name)` instead. Will be removed in v4.
-   * @link https://js-toolkit.studiometa.dev/api/instance-properties.html#parent
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-properties.html#parent
    */
   get $parent(): (T['$parent'] & Base) | null {
     if (isDev) {
@@ -260,7 +260,7 @@ export class Base<T extends BaseProps = BaseProps> {
 
   /**
    * The normalized config of the component.
-   * @link https://js-toolkit.studiometa.dev/api/instance-properties.html#config
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-properties.html#config
    */
   get $config() {
     return this.__config;
@@ -270,7 +270,7 @@ export class Base<T extends BaseProps = BaseProps> {
 
   /**
    * Services.
-   * @link https://js-toolkit.studiometa.dev/api/instance-properties.html#services
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-properties.html#services
    */
   get $services(): ServicesManager {
     return this.__services;
@@ -280,7 +280,7 @@ export class Base<T extends BaseProps = BaseProps> {
 
   /**
    * Refs.
-   * @link https://js-toolkit.studiometa.dev/api/instance-properties.html#refs
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-properties.html#refs
    */
   get $refs(): T['$refs'] & BaseRefs {
     return this.__refs.props;
@@ -290,7 +290,7 @@ export class Base<T extends BaseProps = BaseProps> {
 
   /**
    * Options.
-   * @link https://js-toolkit.studiometa.dev/api/instance-properties.html#options
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-properties.html#options
    */
   get $options(): T['$options'] & BaseOptions {
     return this.__options.props;
@@ -301,7 +301,7 @@ export class Base<T extends BaseProps = BaseProps> {
   /**
    * Children.
    * @deprecated Use `$query(name)` instead. Will be removed in v4.
-   * @link https://js-toolkit.studiometa.dev/api/instance-properties.html#children
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-properties.html#children
    */
   get $children(): T['$children'] & BaseChildren {
     if (isDev) {
@@ -316,7 +316,7 @@ export class Base<T extends BaseProps = BaseProps> {
   /**
    * Get all descendant component instances matching the given query.
    * Sugar for `queryComponentAll(query, { from: this.$el })`.
-   * @link https://js-toolkit.studiometa.dev/api/instance-methods.html#query-query
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-methods.html#query-query
    */
   $query<U extends Base = Base>(query: string): U[] {
     return queryComponentAll<U>(query, { from: this.$el });
@@ -325,7 +325,7 @@ export class Base<T extends BaseProps = BaseProps> {
   /**
    * Get the closest ancestor component instance matching the given query.
    * Sugar for `closestComponent(query, { from: this.$el })`.
-   * @link https://js-toolkit.studiometa.dev/api/instance-methods.html#closest-query
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-methods.html#closest-query
    */
   $closest<U extends Base = Base>(query: string): U | undefined {
     return closestComponent<U>(query, { from: this.$el });
@@ -335,7 +335,7 @@ export class Base<T extends BaseProps = BaseProps> {
 
   /**
    * Small helper to log stuff.
-   * @link https://js-toolkit.studiometa.dev/api/instance-methods.html#log-content
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-methods.html#log-content
    */
   get $log(): (...args: unknown[]) => void {
     return this.$options.log ? window.console.log.bind(window, `[${this.$id}]`) : noop;
@@ -343,7 +343,7 @@ export class Base<T extends BaseProps = BaseProps> {
 
   /**
    * Small helper to make warning easier.
-   * @link https://js-toolkit.studiometa.dev/api/instance-methods.html#warn-content
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-methods.html#warn-content
    */
   get $warn(): (...args: unknown[]) => void {
     return this.$options.log ? window.console.warn.bind(window, `[${this.$id}]`) : noop;
@@ -412,7 +412,7 @@ export class Base<T extends BaseProps = BaseProps> {
    * Class constructor where all the magic takes place.
    *
    * @param {HTMLElement} element The component's root element dd.
-   * @link https://js-toolkit.studiometa.dev/api/instantiation.html
+   * @link https://js-toolkit-v3.studiometa.dev/api/instantiation.html
    */
   constructor(element: HTMLElement) {
     if (!element) {
@@ -459,7 +459,7 @@ export class Base<T extends BaseProps = BaseProps> {
 
   /**
    * Trigger the `mounted` callback.
-   * @link https://js-toolkit.studiometa.dev/api/instance-methods.html#mount
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-methods.html#mount
    */
   async $mount(): Promise<this> {
     if (this.$isMounted || this.__isMounting) {
@@ -494,7 +494,7 @@ export class Base<T extends BaseProps = BaseProps> {
 
   /**
    * Update the instance children.
-   * @link https://js-toolkit.studiometa.dev/api/instance-methods.html#update
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-methods.html#update
    */
   async $update(): Promise<this> {
     if (isDev) {
@@ -520,7 +520,7 @@ export class Base<T extends BaseProps = BaseProps> {
 
   /**
    * Trigger the `destroyed` callback.
-   * @link https://js-toolkit.studiometa.dev/api/instance-methods.html#destroy
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-methods.html#destroy
    */
   async $destroy(): Promise<this> {
     if (!this.$isMounted) {
@@ -550,7 +550,7 @@ export class Base<T extends BaseProps = BaseProps> {
 
   /**
    * Terminate a child instance when it is not needed anymore.
-   * @link https://js-toolkit.studiometa.dev/api/instance-methods.html#terminate
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-methods.html#terminate
    */
   async $terminate(): Promise<void> {
     if (isDev) {
@@ -607,7 +607,7 @@ export class Base<T extends BaseProps = BaseProps> {
    *   Options for the `removeEventListener` method.
    * @return {() => void}
    *   A function to unbind the listener.
-   * @link https://js-toolkit.studiometa.dev/api/instance-methods.html#on-event-callback-options
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-methods.html#on-event-callback-options
    */
   $on(
     event: string,
@@ -655,7 +655,7 @@ export class Base<T extends BaseProps = BaseProps> {
    * @param {boolean|EventListenerOptions} [options]
    *   Options for the `removeEventListener` method.
    * @return {void}
-   * @link https://js-toolkit.studiometa.dev/api/instance-methods.html#off-event-callback-options
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-methods.html#off-event-callback-options
    */
   $off(
     event: string,
@@ -678,7 +678,7 @@ export class Base<T extends BaseProps = BaseProps> {
    * @param  {string} event Name of the event.
    * @param  {any[]}  args  The arguments to apply to the functions bound to this event.
    * @return {void}
-   * @link https://js-toolkit.studiometa.dev/api/instance-methods.html#emit-event-args
+   * @link https://js-toolkit-v3.studiometa.dev/api/instance-methods.html#emit-event-args
    */
   $emit(event: string | Event, ...args: unknown[]) {
     if (isDev) {
@@ -692,7 +692,7 @@ export class Base<T extends BaseProps = BaseProps> {
 
   /**
    * Register and mount all instances of the component.
-   * @link https://js-toolkit.studiometa.dev/api/static-methods.html#register-nameorselector-string
+   * @link https://js-toolkit-v3.studiometa.dev/api/static-methods.html#register-nameorselector-string
    */
   static $register<T extends BaseProps = BaseProps, U extends typeof Base<T> = typeof Base<T>>(
     this: U,

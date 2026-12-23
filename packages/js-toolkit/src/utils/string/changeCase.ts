@@ -39,7 +39,7 @@ function delimitedCase(string: string, delimiter: string): string {
 }
 /**
  * Convert a string to lowercase.
- * @link https://js-toolkit.studiometa.dev/utils/string/lowerCase.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/string/lowerCase.html
  */
 export function lowerCase(string: string): string {
   return string.toLowerCase();
@@ -47,7 +47,7 @@ export function lowerCase(string: string): string {
 
 /**
  * Convert a string to UPPERCASE.
- * @link https://js-toolkit.studiometa.dev/utils/string/upperCase.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/string/upperCase.html
  */
 export function upperCase(string: string): string {
   return string.toUpperCase();
@@ -55,7 +55,7 @@ export function upperCase(string: string): string {
 
 /**
  * Convert a string to camelCase.
- * @link https://js-toolkit.studiometa.dev/utils/string/camelCase.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/string/camelCase.html
  */
 export const camelCase = memo(function camelCase(string: string): string {
   const result = pascalCase(string);
@@ -64,7 +64,7 @@ export const camelCase = memo(function camelCase(string: string): string {
 
 /**
  * Convert a string to PascalCase.
- * @link https://js-toolkit.studiometa.dev/utils/string/pascalCase.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/string/pascalCase.html
  */
 export const pascalCase = memo(function pascalCase(string: string): string {
   return split(string)
@@ -74,7 +74,7 @@ export const pascalCase = memo(function pascalCase(string: string): string {
 
 /**
  * Convert a string to snake_case.
- * @link https://js-toolkit.studiometa.dev/utils/string/snakeCase.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/string/snakeCase.html
  */
 export const snakeCase = memo(function snakeCase(string: string): string {
   return delimitedCase(string, '_');
@@ -82,7 +82,7 @@ export const snakeCase = memo(function snakeCase(string: string): string {
 
 /**
  * Convert a string to dash-case.
- * @link https://js-toolkit.studiometa.dev/utils/string/dashCase.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/string/dashCase.html
  */
 export const dashCase = memo(function dashCase(string: string): string {
   return delimitedCase(string, '-');

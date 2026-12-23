@@ -32,7 +32,7 @@ type CreateElementAttributes = {
  * @param tag The tag name of the element to create.
  * @param attributes The attributes to set on the created element.
  * @param children The children to append to the created element.
- * @link https://js-toolkit.studiometa.dev/utils/createElement.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/createElement.html
  */
 export function createElement<T extends keyof AnyHTMLElementTagNameMap = 'div'>(
   tag?: T,

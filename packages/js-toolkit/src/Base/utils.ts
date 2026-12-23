@@ -131,7 +131,7 @@ function getElementsStorage(): Set<HTMLElement & { __base__: Map<string, Base> }
 
 /**
  * Get all mounted instances or the ones from a given component.
- * @link https://js-toolkit.studiometa.dev/api/helpers/getInstances.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/helpers/getInstances.html
  */
 export function getInstances(): ReadonlySet<Base>;
 export function getInstances<T extends BaseConstructor = BaseConstructor>(

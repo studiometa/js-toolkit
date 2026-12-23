@@ -9,7 +9,7 @@ import { isArray } from '../utils/is.js';
  * @param  {string} parentName
  * @param  {string} childrenName
  * @return {T[]}
- * @link https://js-toolkit.studiometa.dev/api/helpers/getDirectChildren.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/helpers/getDirectChildren.html
  */
 export function getDirectChildren<T extends Base = Base>(
   parentInstance: Base,
@@ -53,7 +53,7 @@ export function getDirectChildren<T extends Base = Base>(
  * @param  {string}  childrenName
  * @param  {Base}    childInstance
  * @return {boolean}
- * @link https://js-toolkit.studiometa.dev/api/helpers/isDirectChild.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/helpers/isDirectChild.html
  */
 export function isDirectChild(parentInstance, parentName, childrenName, childInstance) {
   return getDirectChildren(parentInstance, parentName, childrenName).includes(childInstance);

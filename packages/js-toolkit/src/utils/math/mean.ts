@@ -1,5 +1,5 @@
 /**
- * @link https://js-toolkit.studiometa.dev/utils/math/mean.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/math/mean.html
  */
 export function mean(numbers: number[]) {
   if (numbers.length === 0) {

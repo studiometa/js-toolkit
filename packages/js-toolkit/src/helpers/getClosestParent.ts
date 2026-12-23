@@ -4,7 +4,7 @@ import { getInstanceFromElement } from './getInstanceFromElement.js';
 
 /**
  * Get the closest parent of a component.
- * @link https://js-toolkit.studiometa.dev/api/helpers/getClosestParent.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/helpers/getClosestParent.html
  */
 export function getClosestParent<T extends BaseConstructor>(
   childInstance: Base,

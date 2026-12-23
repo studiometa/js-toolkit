@@ -20,7 +20,7 @@ export interface WithMountWhenInViewInterface extends BaseInterface {
 
 /**
  * IntersectionObserver decoration.
- * @link https://js-toolkit.studiometa.dev/api/decorators/withMountWhenInView.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/decorators/withMountWhenInView.html
  */
 export function withMountWhenInView<S extends Base = Base>(
   BaseClass: typeof Base,

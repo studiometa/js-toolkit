@@ -37,7 +37,7 @@ export const TRANSFORM_PROPS = [
 
 /**
  * Generate a CSS transform.
- * @link https://js-toolkit.studiometa.dev/utils/css/transform.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/css/transform.html
  */
 export function transform(
   elementOrElements: HTMLElement | HTMLElement[] | NodeListOf<HTMLElement>,

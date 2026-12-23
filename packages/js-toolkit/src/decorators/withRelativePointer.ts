@@ -12,7 +12,7 @@ export interface RelativePointerInterface extends BaseInterface {
 
 /**
  * Add dragging capabilities to a component.
- * @link https://js-toolkit.studiometa.dev/api/decorators/withRelativePointer.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/decorators/withRelativePointer.html
  */
 export function withRelativePointer<S extends Base>(
   BaseClass: typeof Base,

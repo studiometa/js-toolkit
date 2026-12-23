@@ -6,7 +6,7 @@ import { withoutLeadingCharacters } from './withoutLeadingCharacters.js';
  * @param  {string} string     The string to modify.
  * @param  {string} characters The characters to add to the start.
  * @return {string}
- * @link https://js-toolkit.studiometa.dev/utils/string/withoutLeadingCharactersRecursive.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/string/withoutLeadingCharactersRecursive.html
  */
 export function withoutLeadingCharactersRecursive(string: string, characters: string): string {
   let str = withoutLeadingCharacters(string, characters);

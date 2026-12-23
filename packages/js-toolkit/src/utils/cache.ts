@@ -2,7 +2,7 @@ import { isArray } from './is.js';
 
 /**
  * Cache the result of a callback in map instances.
- * @link https://js-toolkit.studiometa.dev/utils/cache.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/cache.html
  */
 export function cache<T extends any>(keys: any | any[], callback: () => T): T {
   const normalizedKeys = isArray(keys) ? keys : [keys];

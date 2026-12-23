@@ -15,7 +15,7 @@ import { getTargetElements } from './utils.js';
  * @param {IntersectionObserverInit} [observerOptions]
  *   Options for the `IntersectionObserver` instance.
  * @return {Promise<T>}
- * @link https://js-toolkit.studiometa.dev/api/helpers/importWhenVisible.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/helpers/importWhenVisible.html
  */
 export function importWhenVisible<T extends BaseConstructor = BaseConstructor>(
   fn: () => Promise<T | { default: T }>,

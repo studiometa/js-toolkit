@@ -390,7 +390,7 @@ type DurationWithDelay = number;
 
 /**
  * Animate one or more elements.
- * @link https://js-toolkit.studiometa.dev/utils/css/animate.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/css/animate.html
  */
 export function animate(
   elementOrElements: HTMLElement | HTMLElement[] | NodeListOf<HTMLElement>,

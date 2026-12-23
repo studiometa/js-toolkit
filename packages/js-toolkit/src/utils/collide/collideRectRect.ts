@@ -13,7 +13,7 @@
  * @param {Rect} rect1 Rectangle 1
  * @param {Rect} rect2 Rectangle 2
  * @return {boolean} Are the sides of one rectangle touching the other ?
- * @link https://js-toolkit.studiometa.dev/utils/collision/collideRectRect.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/collision/collideRectRect.html
  */
 export function collideRectRect(rect1, rect2) {
   return (

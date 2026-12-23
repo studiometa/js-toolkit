@@ -19,7 +19,7 @@
  * @param {Point} point Point
  * @param {Rect} rect Rectangle
  * @return {boolean} Is the point inside the rectangle's bounds ?
- * @link https://js-toolkit.studiometa.dev/utils/collision/collidePointRect.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/collision/collidePointRect.html
  */
 export function collidePointRect(point, rect) {
   return (

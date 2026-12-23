@@ -11,9 +11,9 @@
 This is the monorepo for `@studiometa/js-toolkit` and its companion packages.
 
 > [!IMPORTANT]
-> **This is the `3.x` maintenance branch.** It carries the 3.x line: the `latest` release on npm, the documentation served at [js-toolkit.studiometa.dev](https://js-toolkit.studiometa.dev) and the fixes that ship from here as 3.x releases.
+> **This is the `3.x` maintenance branch.** It carries the 3.x line, in maintenance: the `latest-3.x` dist-tag on npm, the documentation served at [js-toolkit-v3.studiometa.dev](https://js-toolkit-v3.studiometa.dev) and the fixes that ship from here as 3.x releases.
 >
-> v4 development happens on [`main`](https://github.com/studiometa/js-toolkit/tree/main), and is published under the same name from the `next` dist-tag. Its documentation is at [js-toolkit-v4.studiometa.dev](https://js-toolkit-v4.studiometa.dev).
+> 4.x is the stable line. It is developed on [`main`](https://github.com/studiometa/js-toolkit/tree/main) and published under the same name on the `latest` dist-tag. Its documentation is at [js-toolkit.studiometa.dev](https://js-toolkit.studiometa.dev).
 >
 > Open a fix for the 3.x line against this branch. Open anything about v4 against `main`.
 
@@ -56,7 +56,7 @@ Its main objectives are:
 - Initializing components in the right place at the right time
 - Defining dependencies between components
 
-Visit [js-toolkit.studiometa.dev](https://js-toolkit.studiometa.dev) to learn more, jump to [ui.studiometa.dev](https://ui.studiometa.dev) to discover existing components, or open [the playground](https://ui.studiometa.dev/-/play/) to test it live.
+Visit [js-toolkit-v3.studiometa.dev](https://js-toolkit-v3.studiometa.dev) to learn more, jump to [ui.studiometa.dev](https://ui.studiometa.dev) to discover existing components, or open [the playground](https://ui.studiometa.dev/-/play/) to test it live.
 
 ## Packages
 
@@ -65,8 +65,8 @@ Visit [js-toolkit.studiometa.dev](https://js-toolkit.studiometa.dev) to learn mo
 | [`@studiometa/js-toolkit`](./packages/js-toolkit/)                  | The framework and its utility functions.                                         |
 | [`@studiometa/eslint-plugin-js-toolkit`](./packages/eslint-plugin/) | Oxlint/ESLint rules enforcing the framework's best practices.                    |
 | [`packages/v4`](./packages/v4/)                                     | The v4 prototype, private and not published.                                     |
-| [`packages/docs`](./packages/docs/)                                 | Sources of [js-toolkit.studiometa.dev](https://js-toolkit.studiometa.dev).       |
-| [`packages/v4/docs`](./packages/v4/docs/)                           | Sources of [js-toolkit-v4.studiometa.dev](https://js-toolkit-v4.studiometa.dev). |
+| [`packages/docs`](./packages/docs/)                                 | Sources of [js-toolkit-v3.studiometa.dev](https://js-toolkit-v3.studiometa.dev). |
+| [`packages/v4/docs`](./packages/v4/docs/)                           | Sources of [js-toolkit.studiometa.dev](https://js-toolkit.studiometa.dev).       |
 | [`packages/demo`](./packages/demo/)                                 | A playground application used during development.                                |
 
 ## Installation
@@ -75,7 +75,7 @@ Visit [js-toolkit.studiometa.dev](https://js-toolkit.studiometa.dev) to learn mo
 npm install @studiometa/js-toolkit
 ```
 
-See the [package README](./packages/js-toolkit/README.md) for a longer introduction, or the [Getting Started guide](https://js-toolkit.studiometa.dev/guide/).
+See the [package README](./packages/js-toolkit/README.md) for a longer introduction, or the [Getting Started guide](https://js-toolkit-v3.studiometa.dev/guide/).
 
 ## Contributing
 

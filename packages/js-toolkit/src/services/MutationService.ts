@@ -43,7 +43,7 @@ export class MutationService extends AbstractService<MutationServiceProps> {
 
 /**
  * Use the mutation service.
- * @link https://js-toolkit.studiometa.dev/api/services/useMutation.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/services/useMutation.html
  */
 export function useMutation(
   target?: Node,

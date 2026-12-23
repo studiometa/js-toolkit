@@ -1,18 +1,13 @@
 name: docs
 
-# The v3 documentation is deployed from this branch, not from `main`.
+# The 3.x documentation, served at js-toolkit-v3.studiometa.dev by the
+# `js-toolkit` Cloudflare Pages project. The production branch of the project
+# is `3.x`, and the deploy below names the branch explicitly — a checkout in
+# Actions can be detached, and an inferred branch would land the build on a
+# preview URL instead of the custom domain.
 #
-# `main` carries v4 now, and v4 takes the `@studiometa/js-toolkit` name at
-# 4.0.0-alpha.0. While that release is a prerelease, `latest` on npm is still
-# 3.x, so `js-toolkit.studiometa.dev` must keep serving these pages. The
-# Cloudflare Pages project `js-toolkit` has its production branch set to `3.x`
-# for that reason, and the deploy below names the branch explicitly — a
-# checkout in Actions can be detached, and an inferred branch would land the
-# build on a preview URL instead of the custom domain.
-#
-# The v4 job that used to live here stayed on `main`: deploying the
-# `js-toolkit-v4` project from this branch would publish a frozen copy of v4
-# over the live one.
+# The 4.x documentation is built and deployed from `main`, to the
+# `js-toolkit-v4` project, served at js-toolkit.studiometa.dev.
 on:
   push:
     branches: [3.x]

@@ -23,7 +23,7 @@ type MatrixTransform = {
  * matrix({ scaleX: 0.5, scaleY: 0.5 });
  * // matrix(0.5, 0, 0, 0.5, 0, 0)
  * ```
- * @link https://js-toolkit.studiometa.dev/utils/css/matrix.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/css/matrix.html
  */
 export function matrix(transform?: MatrixTransform): string {
   // eslint-disable-next-line no-param-reassign

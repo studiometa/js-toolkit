@@ -9,7 +9,7 @@ import type { OptionObject, OptionType } from '../Base/managers/OptionsManager.j
 
 /**
  * Extends the configuration of an existing class.
- * @link https://js-toolkit.studiometa.dev/api/decorators/withResponsiveOptions.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/decorators/withResponsiveOptions.html
  */
 export function withResponsiveOptions<S extends Base>(
   BaseClass: typeof Base,

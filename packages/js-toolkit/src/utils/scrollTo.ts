@@ -116,7 +116,7 @@ function getTargetScrollPosition(
  * Scroll to an element.
  *
  * @return {Promise<ScrollPosition>} A promising resolving with the scroll position.
- * @link https://js-toolkit.studiometa.dev/utils/scrollTo.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/scrollTo.html
  */
 export function scrollTo(
   target: string | HTMLElement | number | Partial<ScrollPosition>,

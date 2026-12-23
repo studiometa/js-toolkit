@@ -64,7 +64,7 @@ const domSchedulerSteps = ['read', 'write', 'afterWrite'];
 
 /**
  * Use a scheduler based on the given steps.
- * @link https://js-toolkit.studiometa.dev/utils/useScheduler.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/useScheduler.html
  */
 export function useScheduler<T extends string>(
   steps: T[] = domSchedulerSteps as T[],
@@ -83,6 +83,6 @@ export function useScheduler<T extends string>(
 
 /**
  * DOM-oriented scheduler using read/write/afterWrite steps.
- * @link https://js-toolkit.studiometa.dev/utils/domScheduler.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/domScheduler.html
  */
 export const domScheduler = useScheduler(domSchedulerSteps as ['read', 'write', 'afterWrite']);

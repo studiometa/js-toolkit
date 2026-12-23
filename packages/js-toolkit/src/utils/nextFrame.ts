@@ -6,7 +6,7 @@ type Callback = (time?: DOMHighResTimeStamp) => any;
 
 /**
  * Wait for the next frame to execute a function.
- * @link https://js-toolkit.studiometa.dev/utils/nextFrame.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/nextFrame.html
  */
 export function nextFrame(): Promise<DOMHighResTimeStamp>;
 export function nextFrame<T extends Callback>(callback?: T): Promise<ReturnType<T>>;

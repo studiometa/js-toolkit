@@ -56,7 +56,7 @@ function updateUrlSearchParam(
  * @param  {Object}          obj           The object to convert.
  * @param  {string}          defaultSearch A string of defaults search params.
  * @return {URLSearchParams}
- * @link https://js-toolkit.studiometa.dev/utils/history/objectToURLSearchParams.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/history/objectToURLSearchParams.html
  */
 export function objectToURLSearchParams(
   obj: unknown,
@@ -122,7 +122,7 @@ function updateHistory(
  * @param  {Object}         [data]  The data for the new state.
  * @param  {string}         [title] The title for the new state.
  * @return {void}
- * @link https://js-toolkit.studiometa.dev/utils/history/historyPush.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/history/historyPush.html
  */
 export function push(options: HistoryOptions, data: unknown = {}, title = '') {
   updateHistory('push', options, data, title);
@@ -135,7 +135,7 @@ export function push(options: HistoryOptions, data: unknown = {}, title = '') {
  * @param  {Object}         [data]  The data for the new state.
  * @param  {string}         [title] The title for the new state.
  * @return {void}
- * @link https://js-toolkit.studiometa.dev/utils/history/historyReplace.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/history/historyReplace.html
  */
 export function replace(options: HistoryOptions, data: unknown = {}, title = '') {
   updateHistory('replace', options, data, title);

@@ -1,5 +1,5 @@
 /**
- * @link https://js-toolkit.studiometa.dev/utils/keyCodes.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/keyCodes.html
  */
 export const keyCodes = {
   ENTER: 13,
