@@ -5,7 +5,7 @@ import type { BaseDecorator, BaseInterface } from '../Base/types.js';
 
 /**
  * Extends the configuration of an existing class.
- * @link https://js-toolkit.studiometa.dev/api/decorators/withExtraConfig.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/decorators/withExtraConfig.html
  */
 export function withExtraConfig<S extends Base>(
   BaseClass: typeof Base,

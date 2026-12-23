@@ -20,7 +20,7 @@
  * @param {Circle} circle Circle
  * @param {Rect} rect Rectangle
  * @return {boolean} Are the sides of the circle touching the rectangle ?
- * @link https://js-toolkit.studiometa.dev/utils/collision/collideCircleRect.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/collision/collideCircleRect.html
  */
 export function collideCircleRect(circle, rect) {
   // temporary variables to set edges for testing

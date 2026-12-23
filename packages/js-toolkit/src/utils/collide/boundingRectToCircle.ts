@@ -11,7 +11,7 @@
  * @param {Partial<DOMRect>} domRect DOMRect of a square DOMElement
  * @param {boolean} force Force usage of non-square DOMElements
  * @return {Circle} Circle object that can be used in collides functions
- * @link https://js-toolkit.studiometa.dev/utils/collision/boundingRectToCircle.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/collision/boundingRectToCircle.html
  */
 export function boundingRectToCircle({ x, y, width, height }, force = false) {
   if (width !== height && !force) {

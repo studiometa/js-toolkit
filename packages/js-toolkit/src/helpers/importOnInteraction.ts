@@ -16,7 +16,7 @@ import { getTargetElements } from './utils.js';
  * @param {Base} [parent]
  *   The parent component.
  * @return {Promise<InstanceType<T>>}
- * @link https://js-toolkit.studiometa.dev/api/helpers/importOnInteraction.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/helpers/importOnInteraction.html
  */
 export function importOnInteraction<T extends BaseConstructor = BaseConstructor>(
   fn: () => Promise<T | { default: T }>,

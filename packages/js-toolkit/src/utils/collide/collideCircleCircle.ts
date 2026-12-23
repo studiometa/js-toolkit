@@ -12,7 +12,7 @@
  * @param {Circle} circle1 Circle 1
  * @param {Circle} circle2 Circle 2
  * @return {boolean} Are the sides of one circle touching the other ?
- * @link https://js-toolkit.studiometa.dev/utils/collision/collideCircleCircle.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/collision/collideCircleCircle.html
  */
 export function collideCircleCircle(circle1, circle2) {
   // get distance between the circle's centers

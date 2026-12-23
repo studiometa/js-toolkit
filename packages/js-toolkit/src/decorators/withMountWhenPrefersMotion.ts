@@ -3,7 +3,7 @@ import { withMountOnMediaQuery } from './withMountOnMediaQuery.js';
 import { BaseDecorator, BaseInterface } from '../Base/types.js';
 
 /**
- * @link https://js-toolkit.studiometa.dev/api/decorators/withMountWhenPrefersMotion.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/decorators/withMountWhenPrefersMotion.html
  */
 export function withMountWhenPrefersMotion<S extends Base = Base>(
   BaseClass: typeof Base,

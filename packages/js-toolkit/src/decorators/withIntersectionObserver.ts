@@ -16,7 +16,7 @@ export interface WithIntersectionObserverInterface extends BaseInterface {
 
 /**
  * IntersectionObserver decoration.
- * @link https://js-toolkit.studiometa.dev/api/decorators/withIntersectionObserver.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/decorators/withIntersectionObserver.html
  */
 export function withIntersectionObserver<S extends Base>(
   BaseClass: typeof Base,

@@ -14,7 +14,7 @@ import { registerComponent } from './registerComponent.js';
  * returned array contains every instance that mounted successfully. Failures
  * are logged in development.
  *
- * @link https://js-toolkit.studiometa.dev/api/helpers/registerComponents.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/helpers/registerComponents.html
  * @param ctors The components, or ways to resolve them.
  * @return A promise resolving to a flat array of mounted component instances.
  */

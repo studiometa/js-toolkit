@@ -7,7 +7,7 @@ export interface WithFreezedOptionsInterface extends BaseInterface {
 
 /**
  * Freeze the `$options` property to improve performance.
- * @link https://js-toolkit.studiometa.dev/api/decorators/withFreezedOptions.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/decorators/withFreezedOptions.html
  */
 export function withFreezedOptions<S extends Base>(
   BaseClass: typeof Base,

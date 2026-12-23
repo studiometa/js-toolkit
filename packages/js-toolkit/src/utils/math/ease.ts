@@ -7,7 +7,7 @@ export { noopValue as easeLinear } from '../noop.js';
  *
  * @param  progress Progress value betwen `0` and `1`.
  * @return          Eased value between `0` and `1`.
- * @link https://js-toolkit.studiometa.dev/utils/math/ease.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/math/ease.html
  */
 export function easeInQuad(progress: number) {
   return progress ** 2;
@@ -21,7 +21,7 @@ export const easeInOutQuad = createEaseInOut(easeInQuad);
  *
  * @param  progress Progress value betwen `0` and `1`.
  * @return          Eased value between `0` and `1`.
- * @link https://js-toolkit.studiometa.dev/utils/math/ease.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/math/ease.html
  */
 export function easeInCubic(progress: number) {
   return progress ** 3;
@@ -35,7 +35,7 @@ export const easeInOutCubic = createEaseInOut(easeInCubic);
  *
  * @param  progress Progress value betwen `0` and `1`.
  * @return          Eased value between `0` and `1`.
- * @link https://js-toolkit.studiometa.dev/utils/math/ease.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/math/ease.html
  */
 export function easeInQuart(progress: number) {
   return progress ** 4;
@@ -49,7 +49,7 @@ export const easeInOutQuart = createEaseInOut(easeInQuart);
  *
  * @param  progress Progress value betwen `0` and `1`.
  * @return          Eased value between `0` and `1`.
- * @link https://js-toolkit.studiometa.dev/utils/math/ease.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/math/ease.html
  */
 export function easeInQuint(progress: number) {
   return progress ** 5;
@@ -63,7 +63,7 @@ export const easeInOutQuint = createEaseInOut(easeInQuint);
  *
  * @param  progress Progress value betwen `0` and `1`.
  * @return          Eased value between `0` and `1`.
- * @link https://js-toolkit.studiometa.dev/utils/math/ease.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/math/ease.html
  */
 export function easeInSine(progress: number) {
   return progress === 1 ? 1 : -Math.cos((progress * Math.PI) / 2) + 1;
@@ -77,7 +77,7 @@ export const easeInOutSine = createEaseInOut(easeInSine);
  *
  * @param  progress Progress value betwen `0` and `1`.
  * @return          Eased value between `0` and `1`.
- * @link https://js-toolkit.studiometa.dev/utils/math/ease.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/math/ease.html
  */
 export function easeInCirc(progress: number) {
   return -(Math.sqrt(1 - progress * progress) - 1);
@@ -91,7 +91,7 @@ export const easeInOutCirc = createEaseInOut(easeInCirc);
  *
  * @param  progress Progress value betwen `0` and `1`.
  * @return          Eased value between `0` and `1`.
- * @link https://js-toolkit.studiometa.dev/utils/math/ease.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/math/ease.html
  */
 export function easeInExpo(progress: number) {
   return progress === 0 ? 0 : 2 ** (10 * (progress - 1));

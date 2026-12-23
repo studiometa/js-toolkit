@@ -1,6 +1,6 @@
 /**
  * Clamp a value in a given range.
- * @link https://js-toolkit.studiometa.dev/utils/math/clamp.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/math/clamp.html
  */
 export function clamp(value: number, min: number, max: number) {
   /* eslint-disable no-nested-ternary */

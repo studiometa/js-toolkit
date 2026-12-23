@@ -77,7 +77,7 @@ function resolveGroupSet(scope: object | undefined, key: string): Set<Base> {
 /**
  * Add group features to easily bind multiple components together.
  *
- * @link https://js-toolkit.studiometa.dev/api/decorators/withGroup.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/decorators/withGroup.html
  */
 export function withGroup<S extends Base = Base, Scope extends object = object>(
   BaseClass: typeof Base,

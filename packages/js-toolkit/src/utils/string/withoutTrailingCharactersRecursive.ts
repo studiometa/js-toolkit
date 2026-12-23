@@ -6,7 +6,7 @@ import { withoutTrailingCharacters } from './withoutTrailingCharacters.js';
  * @param  {string} string     The string to modify.
  * @param  {string} characters The characters to add to the start.
  * @return {string}
- * @link https://js-toolkit.studiometa.dev/utils/string/withoutTrailingCharactersRecursive.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/string/withoutTrailingCharactersRecursive.html
  */
 export function withoutTrailingCharactersRecursive(string: string, characters: string): string {
   let str = withoutTrailingCharacters(string, characters);

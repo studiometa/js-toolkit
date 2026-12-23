@@ -4,7 +4,7 @@ import { isBoolean, isObject, isString } from '../utils/is.js';
 /**
  * Configure global features outside of `createApp`.
  * Useful when using `registerComponent` instead of `createApp`.
- * @link https://js-toolkit.studiometa.dev/api/helpers/defineFeatures.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/helpers/defineFeatures.html
  */
 export function defineFeatures(options: Partial<Features>): void {
   const { breakpoints, blocking, prefix, attributes } = options;

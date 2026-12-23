@@ -5,7 +5,7 @@ The [`@studiometa/eslint-plugin-js-toolkit`](https://www.npmjs.com/package/@stud
 ## Installation
 
 ```bash
-npm install --save-dev @studiometa/eslint-plugin-js-toolkit
+npm install --save-dev @studiometa/eslint-plugin-js-toolkit@3
 ```
 
 ## Configuration

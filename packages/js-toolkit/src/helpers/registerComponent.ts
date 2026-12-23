@@ -14,7 +14,7 @@ import { isDev, isFunction } from '../utils/is.js';
  * skipped (and logged in development) instead of failing the whole call, so
  * the resolved array contains every instance that mounted successfully.
  *
- * @link https://js-toolkit.studiometa.dev/api/helpers/registerComponent.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/helpers/registerComponent.html
  * @param ctor The component constructor, or a way to resolve it.
  * @param nameOrSelector The name or selector to used for this component.
  * @return A promise resolving to an array of mounted component instances.

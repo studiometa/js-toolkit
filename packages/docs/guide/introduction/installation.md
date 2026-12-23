@@ -9,7 +9,7 @@ Read the [introduction](/guide/) first to understand what js-toolkit is and how 
 Install the package from npm:
 
 ```bash
-npm install @studiometa/js-toolkit
+npm install @studiometa/js-toolkit@3
 ```
 
 ## Import paths
@@ -46,8 +46,8 @@ Import js-toolkit directly from a CDN, without a build step. Use the per-symbol 
 
 ```html
 <script type="module">
-  import { Base } from 'https://esm.sh/@studiometa/js-toolkit/Base';
-  import { registerComponent } from 'https://esm.sh/@studiometa/js-toolkit/registerComponent';
+  import { Base } from 'https://esm.sh/@studiometa/js-toolkit@3/Base';
+  import { registerComponent } from 'https://esm.sh/@studiometa/js-toolkit@3/registerComponent';
 </script>
 ```
 
@@ -59,7 +59,7 @@ The root barrel also works, but it pulls in the module graph of every symbol it 
   import {
     Base,
     registerComponent,
-  } from 'https://esm.sh/@studiometa/js-toolkit';
+  } from 'https://esm.sh/@studiometa/js-toolkit@3';
 </script>
 ```
 

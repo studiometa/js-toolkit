@@ -107,7 +107,7 @@ function addToResize(key, instance) {
 
 /**
  * BreakpointObserver class.
- * @link https://js-toolkit.studiometa.dev/api/decorators/withBreakpointObserver.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/decorators/withBreakpointObserver.html
  */
 export function withBreakpointObserver<S extends Base>(
   BaseClass: typeof Base,
@@ -139,7 +139,7 @@ export function withBreakpointObserver<S extends Base>(
       const { name } = this.$options;
 
       // Do nothing if no breakpoint has been defined.
-      // @link https://js-toolkit.studiometa.dev/api/services/useResize.html#breakpoint
+      // @link https://js-toolkit-v3.studiometa.dev/api/services/useResize.html#breakpoint
       if (!props().breakpoint) {
         if (isDev) {
           throw new Error(

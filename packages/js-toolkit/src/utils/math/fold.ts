@@ -2,7 +2,7 @@ import { wrap } from './wrap.js';
 
 /**
  * Fold a value back and forth in the min and max range.
- * @link https://js-toolkit.studiometa.dev/utils/math/fold.html
+ * @link https://js-toolkit-v3.studiometa.dev/utils/math/fold.html
  */
 export function fold(value: number, min: number, max: number): number {
   const range = max - min;

@@ -6,12 +6,12 @@
 [![Dependency Status](https://img.shields.io/librariesio/release/npm/eslint-plugin-js-toolkit?style=flat&colorB=3e63dd&colorA=414853)](https://david-dm.org/studiometa/js-toolkit)
 ![Codecov](https://img.shields.io/codecov/c/github/studiometa/js-toolkit?style=flat&colorB=3e63dd&colorA=414853)
 
-Oxlint/ESLint plugin enforcing best practices for [@studiometa/js-toolkit](https://js-toolkit.studiometa.dev).
+Oxlint/ESLint plugin enforcing best practices for [@studiometa/js-toolkit](https://js-toolkit-v3.studiometa.dev).
 
 ## Installation
 
 ```bash
-npm install --save-dev @studiometa/eslint-plugin-js-toolkit
+npm install --save-dev @studiometa/eslint-plugin-js-toolkit@3
 ```
 
 ## Configuration

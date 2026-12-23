@@ -96,7 +96,7 @@ export class ResizeService<
 
 /**
  * Use the resize service.
- * @link https://js-toolkit.studiometa.dev/api/services/useResize.html
+ * @link https://js-toolkit-v3.studiometa.dev/api/services/useResize.html
  */
 export function useResize<T extends Features['breakpoints'] = Features['breakpoints']>(
   breakpoints?: T,
