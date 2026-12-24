@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. Each pull request adds a fragment in `.changelog/`; the release workflow folds them in here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 4.2.0 - 2026-12-24
+
+### Added
+
+- Add `onEscape()` to the utils: open surfaces share one order, across copies of the package, so `Escape` closes only the last opened one, and neither the surfaces behind it nor a native modal `<dialog>` or `popover="auto"` close on the same press ([#906])
+
+[#906]: https://github.com/studiometa/js-toolkit/pull/906
+
 ## 4.1.0 - 2026-12-23
 
 ### Added
