@@ -700,6 +700,39 @@ async function run(copyA, copyB) {
     document.addEventListener = nativeDocumentAddEventListener;
     await copyA.whenDOMSettled();
 
+    // Copy A attaches the listener and copy B releases the last surface.
+    let escapeListeners = 0;
+    const nativeAdd = document.addEventListener;
+    const nativeRemove = document.removeEventListener;
+    const escapeHandlers = new Set();
+    document.addEventListener = function (type, handler, ...args) {
+      if (type === 'keydown') {
+        escapeListeners += 1;
+        escapeHandlers.add(handler);
+      }
+      return nativeAdd.call(this, type, handler, ...args);
+    };
+    document.removeEventListener = function (type, handler, ...args) {
+      if (type === 'keydown') {
+        escapeHandlers.delete(handler);
+      }
+      return nativeRemove.call(this, type, handler, ...args);
+    };
+    const pressEscape = () =>
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
+    const escaped = [];
+    const releaseEscapeA = copyA.onEscape(() => escaped.push('a'));
+    const releaseEscapeB = copyB.onEscape(() => escaped.push('b'));
+    pressEscape();
+    releaseEscapeA();
+    pressEscape();
+    releaseEscapeB();
+    pressEscape();
+    document.addEventListener = nativeAdd;
+    document.removeEventListener = nativeRemove;
+
     const watchedAttributes = document.createElement('div');
     const attributeChangesA = [];
     const attributeChangesB = [];
@@ -822,6 +855,11 @@ async function run(copyA, copyB) {
             afterX: touchActionAfterX,
             afterBoth: touchActionAfterBoth,
           },
+        },
+        escape: {
+          closed: escaped,
+          listeners: escapeListeners,
+          remaining: escapeHandlers.size,
         },
         context: {
           sameRoot: rootValueA === rootValueB,

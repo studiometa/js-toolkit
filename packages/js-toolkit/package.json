@@ -503,6 +503,10 @@
       "types": "./dist/subpaths/utils/easeOutSine.d.ts",
       "import": "./dist/subpaths/utils/easeOutSine.js"
     },
+    "./utils/onEscape": {
+      "types": "./dist/subpaths/utils/onEscape.d.ts",
+      "import": "./dist/subpaths/utils/onEscape.js"
+    },
     "./utils/saveActiveElement": {
       "types": "./dist/subpaths/utils/saveActiveElement.d.ts",
       "import": "./dist/subpaths/utils/saveActiveElement.js"

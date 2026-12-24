@@ -3,6 +3,7 @@ import * as barrel from './index.js';
 import * as deepmergeModule from './deepmerge.js';
 import * as dom from './dom.js';
 import * as easings from './easings.js';
+import * as escapeModule from './escape.js';
 import * as focus from './focus.js';
 import * as historyModule from './history.js';
 import * as is from './is.js';
@@ -27,6 +28,7 @@ describe('the utils barrel', () => {
       ...Object.keys(deepmergeModule),
       ...Object.keys(dom),
       ...Object.keys(easings),
+      ...Object.keys(escapeModule),
       ...Object.keys(focus),
       ...Object.keys(historyModule),
       ...Object.keys(is),

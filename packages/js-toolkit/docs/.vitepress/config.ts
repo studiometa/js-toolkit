@@ -336,6 +336,7 @@ function getUtilsSidebar() {
     { text: 'Transitions', link: '/utils/transitions.html' },
     { text: 'DOM', link: '/utils/dom.html' },
     { text: 'Focus', link: '/utils/focus.html' },
+    { text: 'Escape', link: '/utils/escape.html' },
     { text: 'Scroll', link: '/utils/scroll.html' },
     { text: 'History', link: '/utils/history.html' },
     { text: 'Loading', link: '/utils/load.html' },

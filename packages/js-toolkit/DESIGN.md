@@ -893,6 +893,19 @@ lockScroll(target = document.documentElement): () => void
 - **It is `overflow: hidden` and nothing else.** No `paddingRight` compensation: `scrollbar-gutter: stable` is the page's own answer and it does not mis-handle fixed children. iOS Safari remains unreliable, which is the argument for having one function rather than a copy per component.
 - `<dialog>`'s `showModal()` gives the top layer, the backdrop, a focus trap and Escape — it does **not** stop the page behind it scrolling, so a native dialog needs this too.
 
+### Closing with Escape
+
+```js
+onEscape(close, isActive = () => true): () => void
+```
+
+- **One press closes one surface**, the last one registered that is active. With one key handler per component, a menu inside a dialog closes with it, and each component needs to know the others to avoid it.
+- **The order is the opening order.** It needs no DOM query, and it is also correct for two surfaces that do not contain each other.
+- **The order and its listener are shared across evaluated copies of the package**, in one runtime slot. The listener is in the slot because the copy that attaches it is not always the copy that releases the last surface.
+- **It calls `preventDefault()` when it takes the key, and respects it when it is already called.** The first stops the browser from cancelling a modal `<dialog>` or closing a `popover="auto"` on the same press. The second lets a field keep the key.
+- **The repeats of a held key close nothing**, and are cancelled while a surface is registered, so the browser does not act on them either.
+- **An error thrown by `close()` is not caught.** The browser reports it, as for any listener. The press is used and the order does not change.
+
 ### Scrolling to a target
 
 ```js
