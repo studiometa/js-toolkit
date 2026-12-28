@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. Each pull request adds a fragment in `.changelog/`; the release workflow folds them in here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 4.2.1 - 2026-12-28
+
+### Dependencies
+
+- Update js-devtools/npm-publish action to v4.1.6 ([#897])
+
+[#897]: https://github.com/studiometa/js-toolkit/pull/897
+
 ## 4.2.0 - 2026-12-24
 
 ### Added
